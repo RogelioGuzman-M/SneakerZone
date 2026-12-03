@@ -18,11 +18,20 @@ const crearError = (
 };
 
 const manejadorErrores = (err, req, res, next) => {
-  let status = err.status || 500;
+  let status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599
+    ? err.status : 500;
   let codigo = err.codigo || "ERROR_INTERNO";
   let mensaje = err.message || "Ocurrió un error inesperado.";
 
-  if (err.name === "CastError") {
+  if (err.type === 'entity.parse.failed') {
+    status = 400;
+    codigo = 'JSON_INVALIDO';
+    mensaje = 'El cuerpo de la solicitud debe contener JSON válido.';
+  } else if (err.type === 'entity.too.large') {
+    status = 413;
+    codigo = 'CUERPO_DEMASIADO_GRANDE';
+    mensaje = 'El cuerpo de la solicitud supera el tamaño permitido.';
+  } else if (err.name === "CastError") {
     status = 400;
     codigo = "ID_INVALIDO";
     mensaje = "El identificador enviado no tiene un formato válido.";
@@ -38,7 +47,7 @@ const manejadorErrores = (err, req, res, next) => {
     mensaje = "Ya existe un registro con ese dato único.";
   }
 
-  if (status >= 500 && !err.status) {
+  if (status >= 500) {
     status = 500;
     codigo = "ERROR_INTERNO";
     mensaje = "Error interno del servidor.";

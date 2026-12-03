@@ -13,7 +13,8 @@ const proveedorSchema = new mongoose.Schema(
       type: String,
       required: [true, 'El correo de contacto es obligatorio'],
       lowercase: true,
-      trim: true
+      trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'El correo de contacto no tiene un formato válido']
     },
 
     telefono: {
