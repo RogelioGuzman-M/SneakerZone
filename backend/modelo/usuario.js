@@ -43,6 +43,14 @@ const usuarioSchema = new mongoose.Schema(
   }
 );
 
+// Igual que en clase, la serialización del modelo tampoco debe exponer el hash.
+usuarioSchema.set('toJSON', {
+  transform: (documento, resultado) => {
+    delete resultado.passwordHash;
+    return resultado;
+  }
+});
+
 const Usuario = mongoose.model('Usuario', usuarioSchema);
 
 module.exports = Usuario;

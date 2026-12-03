@@ -13,6 +13,8 @@ Construir una aplicación web de catálogo de tenis con registro público de **c
 
 ## 2. Arquitectura (adaptada a los ejercicios de clase)
 
+**Acuerdo vigente del 3 de diciembre de 2026:** router → controlador → modelo. El controlador realiza validaciones, bcryptjs y consultas MongoDB, como API-Deportes. `services/` se reserva para APIs externas y no interviene en registro/login. `middleware/encodeToken.js` firma el JWT con `jwt-simple`; la verificación y permisos de T6 permanecen pendientes. El formato de errores uniforme y los roles corresponden a los requisitos propios de SneakerZone.
+
 Se conserva el diseño cliente-servidor y las tres colecciones, pero se adopta la **estructura de carpetas, el estilo de rutas y los nombres de capas usados por el profesor**. La nomenclatura de endpoints de clase (`alta`, `obtenerVarios`, `obtenerUno`, `actualizar`, `baja`) es una adaptación técnica del contrato del plan anterior, **no una historia o requisito nuevo**.
 
 ```text
@@ -25,7 +27,6 @@ Navegador → mi-react (React + Vite)
                    ↓ routers/rutas.js
              decodeToken → verificarAdministrador (solo CRUD)
                    ↓ control/ (req/res)
-                   ↓ services/ (negocio y validaciones)
                    ↓ modelo/ (Mongoose)
                      MongoDB
                usuarios | proveedores | productos
@@ -56,7 +57,8 @@ sneakerzone/
 │   │   └── productoControl.js        # endpoints de producto
 │   ├── imagenes/                     # carpeta del ejemplo; no requerida para URL de imagen
 │   ├── middleware/
-│   │   ├── auth.js                   # decodeToken y verificarAdministrador
+│   │   ├── encodeToken.js            # firma JWT en T5, igual que clase
+│   │   ├── auth.js                   # decodeToken y verificarAdministrador previstos en T6
 │   │   └── errores.js                # manejo unificado 400,401,403,404,409,500
 │   ├── modelo/
 │   │   ├── usuario.js
@@ -64,10 +66,7 @@ sneakerzone/
 │   │   └── producto.js
 │   ├── routers/
 │   │   └── rutas.js                  # todas las rutas como en clase
-│   ├── services/
-│   │   ├── usuarioService.js
-│   │   ├── proveedorService.js
-│   │   └── productoService.js
+│   ├── services/                    # solo integraciones con APIs externas
 │   ├── .env                          # local; ignorado por Git
 │   ├── .gitignore
 │   ├── app.js                        # express, middlewares, /api y conexión
@@ -121,9 +120,9 @@ sneakerzone/
 | `mi-react/src/components/AdminProductos.jsx` | Inventario, CRUD y selector de proveedor | H9–H12 | RF-21–RF-27, RF-29–RF-30 | RNF-03, RNF-05, RNF-06 |
 | `mi-react/src/Models/{cache,productosModel,proveedoresModel}.js` | Reutilizar temporalmente consultas de catálogo y proveedores; invalidar tras cambios y limpiar al salir | H3–H4, H5–H12 | RF-10–RF-27, RF-30 | RNF-03–RNF-06 |
 | `mi-react/src/data/api.js` | `fetch`, token, errores y peticiones a `/api` | H1–H12 | RF-01–RF-31 | RNF-02, RNF-05, RNF-07 |
-| `routers/rutas.js` + `control/usuarioControl.js` + `services/usuarioService.js` | Registro y login, sin CRUD de usuarios | H1–H2 | RF-01–RF-09, RF-28, RF-31 | RNF-01–RNF-03, RNF-07 |
-| `control/proveedorControl.js`, `services/proveedorService.js`, `modelo/Proveedor.js` | CRUD; impedir baja si tiene productos | H5–H8 | RF-15–RF-20, RF-28–RF-30 | RNF-03, RNF-06, RNF-07 |
-| `control/productoControl.js`, `services/productoService.js`, `modelo/Producto.js` | CRUD, catálogo y proveedor obligatorio | H3–H4, H9–H12 | RF-10–RF-14, RF-21–RF-30 | RNF-03, RNF-04, RNF-06, RNF-07 |
+| `routers/rutas.js` + `control/usuarioControl.js` | Registro y login, sin CRUD de usuarios | H1–H2 | RF-01–RF-09, RF-28, RF-31 | RNF-01–RNF-03, RNF-07 |
+| `control/proveedorControl.js`, `modelo/proveedor.js` | CRUD; impedir baja si tiene productos | H5–H8 | RF-15–RF-20, RF-28–RF-30 | RNF-03, RNF-06, RNF-07 |
+| `control/productoControl.js`, `modelo/producto.js` | CRUD, catálogo y proveedor obligatorio | H3–H4, H9–H12 | RF-10–RF-14, RF-21–RF-30 | RNF-03, RNF-04, RNF-06, RNF-07 |
 | `middleware/auth.js` (`decodeToken`, `verificarAdministrador`) | Diferenciar 401 (sin sesión) de 403 (sin rol) | H2–H12 | RF-08–RF-09, RF-14, RF-30–RF-31 | RNF-02, RNF-03 |
 | Pruebas automatizadas y evidencias (sin carpeta impuesta por el docente) | Demostrar H→RF→módulo→ruta→prueba | H1–H12 | RF-01–RF-31 | RNF-08 |
 
@@ -151,7 +150,7 @@ sneakerzone/
 ```
 
 - Operación de dominio expuesta: **Create** (`POST /api/usuarios/registro`). No `GET /usuarios/*`, `PATCH /usuarios/*`, `PUT /usuarios/*`, `DELETE /usuarios/*` ni perfil editable (RF-04).
-- Login usa consulta interna `findOne({correo})` con selección de `passwordHash` solo en el servicio; no expone lectura arbitraria (RF-05, RF-06).
+- Login usa consulta interna `findOne({correo})` con selección de `passwordHash` solo en el controlador; no expone lectura arbitraria (RF-05, RF-06).
 - `unique index` sobre `correo`; error de duplicado manejado como 409; uso de bcrypt para hash. El registro **ignora cualquier rol enviado** y fija `cliente` (RF-02, RF-03; RNF-01).
 - El administrador inicial se incorpora mediante **script seguro `seedAdmin.js`** con credenciales suministradas por variables de entorno; no se habilita un endpoint de registro de administradores (RF-03, RF-31).
 
@@ -192,8 +191,8 @@ sneakerzone/
 ```
 
 - Asociación **Proveedor 1:N Producto**: `productos.proveedorId → proveedores._id`. `usuarios` es una colección independiente destinada a identidad; **no inventar una relación obligatoria usuario-producto** (RF-27, RF-28).
-- `required` y `ref` en Mongoose **no prueban por sí solos** la existencia del documento padre: el servicio verifica que el proveedor exista al crear y al cambiar `proveedorId` (RF-22, RF-24, RF-27).
-- Impedir borrado de proveedor referenciado con comprobación en servicio; prevenir carreras de concurrencia entre alta de producto y borrado de proveedor mediante transacciones MongoDB para esas operaciones críticas (requiere MongoDB en réplica/Atlas) o acordar y documentar una estrategia de serialización equivalente antes de producción (RNF-06).
+- `required` y `ref` en Mongoose **no prueban por sí solos** la existencia del documento padre: el controlador verifica que el proveedor exista al crear y al cambiar `proveedorId` (RF-22, RF-24, RF-27).
+- Impedir borrado de proveedor referenciado con comprobación en el controlador; prevenir carreras de concurrencia entre alta de producto y borrado de proveedor mediante transacciones MongoDB para esas operaciones críticas (requiere MongoDB en réplica/Atlas) o acordar y documentar una estrategia de serialización equivalente antes de producción (RNF-06).
 - Búsqueda por nombre/marca con expresión regular escapada e insensible a mayúsculas; limitar tamaño del término para evitar expresiones costosas (RF-12; RNF-04).
 
 ### 4.4 Índices y comportamiento de datos
@@ -281,7 +280,7 @@ Este código muestra **el contrato previsto**, no se afirma que ya esté impleme
 | 409 | Correo duplicado o proveedor con productos asociados | RF-02, RF-19 |
 | 500 | Fallo inesperado sin detalles internos | RNF-05 |
 
-**Orden de control en rutas protegidas:** `decodeToken` → `verificarAdministrador` (solo rutas admin) → controlador → servicio → modelo. La validación de campos y la detección de errores pertenecen al controlador/servicio, de acuerdo con la separación del ejemplo. **`encodeToken` o la firma JWT solo se utilizan al iniciar sesión**, no como middleware de rutas protegidas.
+**Orden de control en rutas protegidas:** `decodeToken` → `verificarAdministrador` (solo rutas admin) → controlador → modelo. La validación de campos y la detección de errores pertenecen al controlador, de acuerdo con la separación del ejemplo. **`encodeToken` o la firma JWT solo se utilizan al iniciar sesión**, no como middleware de rutas protegidas.
 
 ## 6. Flujo JWT y rutas
 
@@ -320,7 +319,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 | DT-01 | React + Vite, `mi-react/src/components`, `src/data`, `App.jsx` | Reproducir la estructura de Guitarra y separar vistas y peticiones | RF-10–RF-16, RF-23, RF-31; RNF-05, RNF-07 |
 | DT-02 | API Node.js + Express con `app.js`, `routers/rutas.js`, `control/`, `services/`, `modelo/` | Reproducir el proyecto Deportes y separar interfaz, negocio y seguridad | RF-08–RF-09, RF-28–RF-30; RNF-03, RNF-07 |
 | DT-03 | MongoDB + Mongoose, tres modelos | Persistencia y validaciones de esquema | RF-28; RNF-06, RNF-07 |
-| DT-04 | `bcrypt` + JWT firmado con expiración | Proteger contraseñas y autorizar peticiones | RF-05–RF-09; RNF-01–RNF-03 |
+| DT-04 | `bcryptjs` + `jwt-simple` y JWT firmado con expiración | Proteger contraseñas y autorizar peticiones | RF-05–RF-09; RNF-01–RNF-03 |
 | DT-05 | Roles `cliente`, `administrador` y validación backend | No otorgar permisos por pantalla/inputs del cliente | RF-03, RF-09, RF-30 |
 | DT-06 | CRUD solo Proveedor/Producto; Usuario solo Create | Cumplir el alcance exacto del profesor | RF-01–RF-04, RF-15–RF-27 |
 | DT-07 | Referencia obligatoria `producto.proveedorId`, sin cascada | Evitar productos huérfanos | RF-19, RF-21–RF-22, RF-24, RF-27; RNF-06 |
@@ -388,10 +387,10 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 ## 12. Verificación de alineación con la especificación y el repositorio
 
-- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `usuarioService.js`, `modelo/Usuario.js`; pruebas de registro, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
+- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `modelo/usuario.js`; pruebas de registro, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
 - **H3–H4:** `GET /api/productos/obtenerVarios?buscar=` y `/obtenerUno/:id`; `Catalogo.jsx`, `DetalleProducto.jsx`; pruebas de búsqueda y bloqueo sin token (RF-10–RF-14).
-- **H5–H8:** cinco endpoints `/api/proveedores/...`; `AdminProveedores.jsx`, controlador, servicio y modelo; probar CRUD y rechazo 409 de borrado con productos (RF-15–RF-20, RF-29–RF-30).
-- **H9–H12:** cinco endpoints `/api/productos/...`; `AdminProductos.jsx`, controlador, servicio y modelo; probar CRUD, existencia de proveedor en alta/edición y bloqueo sin rol (RF-21–RF-27, RF-29–RF-30).
+- **H5–H8:** cinco endpoints `/api/proveedores/...`; `AdminProveedores.jsx`, controlador y modelo; probar CRUD y rechazo 409 de borrado con productos (RF-15–RF-20, RF-29–RF-30).
+- **H9–H12:** cinco endpoints `/api/productos/...`; `AdminProductos.jsx`, controlador y modelo; probar CRUD, existencia de proveedor en alta/edición y bloqueo sin rol (RF-21–RF-27, RF-29–RF-30).
 - **Transversales:** tres colecciones (RF-28), 404 por ID inexistente (RF-29), autorización por rol (RF-30), solo registro y login públicos (RF-31); RNF-01–RNF-08 se validan con las pruebas de seguridad, datos, accesibilidad, errores, rendimiento y trazabilidad de la sección 10.
 
 **Control de cambios SDD:** Este plan se sincronizó con el `spec.md` de la versión 001: el contrato de endpoints `/api/login`, `/api/usuarios/registro`, `/api/proveedores/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` y `/api/productos/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` está documentado en ambos. Se mantienen H1–H12, RF-01–RF-31, RNF-01–RNF-08 y la prohibición de CRUD de usuarios. Las pruebas TC-01 a TC-31 son identificadores previstos para `tasks.md`, todavía no código implementado.
