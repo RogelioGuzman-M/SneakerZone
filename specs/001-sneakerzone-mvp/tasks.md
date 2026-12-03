@@ -5,6 +5,8 @@
 **Formato:** como `habits-cli/specs/001-habits-mvp/tasks.md` de MoureDev: tareas `Tn`, checkbox, requisitos y criterio **Hecho cuando**. Se amplía la trazabilidad a historias (H), RF, RNF, TC, dependencias y módulos porque lo exige este proyecto.
 **Reglas innegociables:** tres colecciones `usuarios`, `proveedores`, `productos`; usuarios solo creación y autenticación; CRUD completo de proveedores/productos; `proveedorId` siempre existente; catálogo solo autenticado; cliente sin permisos de modificación; no carrito/pedidos/compras.
 
+**Ajuste de arquitectura (3 de diciembre de 2026):** los controladores contienen validación y operaciones MongoDB; `services/` se reserva para APIs externas. T4 usa bcryptjs y T5 firma con `jwt-simple` en `middleware/encodeToken.js`, siguiendo API-Deportes. Las casillas conservan el cierre formal del equipo.
+
 ## Convenciones de seguimiento
 
 - Cada `RF-NN` se comprueba con `TC-NN`, prueba prevista en `spec.md` y `plan.md`. Un identificador TC no significa prueba ya ejecutada.
@@ -27,7 +29,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 2** (un día) · Estimación: **6 h** (propuesta a validar en planning).
   - **Trazabilidad:** H1, H5–H12 | RF-21, RF-22, RF-27, RF-28 | RNF-06, RNF-07.
   - **Depende de:** T1.
-  - **Archivos/módulos:** `backend/config/conexion.js`, `backend/modelo/{Usuario,Proveedor,Producto}.js`.
+  - **Archivos/módulos:** `backend/config/db.js`, `backend/modelo/{usuario,proveedor,producto}.js`.
   - **Trabajo:** Definir los campos del spec, hash de contraseña, rol, correo único, timestamps y `Producto.proveedorId` obligatorio (`ObjectId`, ref `Proveedor`); agregar índices previstos.
   - **Hecho cuando:** Se pueden persistir documentos de prueba en exactamente `usuarios`, `proveedores`, `productos`; la relación tiene el campo obligatorio y los datos inválidos se rechazan. **TC-28** y comprobación inicial de **TC-22/TC-27**.
 
@@ -45,7 +47,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 3** (un día) · Estimación: **6 h** (propuesta a validar en planning).
   - **Trazabilidad:** H1 | RF-01, RF-02, RF-03, RF-04, RF-28, RF-31 | RNF-01, RNF-05, RNF-07.
   - **Depende de:** T2, T3.
-  - **Archivos/módulos:** `backend/control/usuarioControl.js`, `backend/services/usuarioService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/usuarioControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** Implementar `POST /api/usuarios/registro` público; validación de nombre/correo/contraseña, hash bcrypt, duplicado 409, rol forzado `cliente`; no exponer listado, actualización ni eliminación de usuarios.
   - **Hecho cuando:** El registro válido crea cliente; correo duplicado/datos inválidos se rechazan; solicitud con `rol=administrador` crea cliente; no existen rutas de CRUD usuario. **TC-01, TC-02, TC-03, TC-04**.
 
@@ -53,7 +55,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 4** (un día) · Estimación: **6 h** (propuesta a validar en planning).
   - **Trazabilidad:** H2 | RF-05, RF-06, RF-31 | RNF-01, RNF-02, RNF-03.
   - **Depende de:** T4.
-  - **Archivos/módulos:** `backend/control/usuarioControl.js`, `backend/services/usuarioService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/usuarioControl.js`, `backend/middleware/encodeToken.js`, `backend/routers/rutas.js`.
   - **Trabajo:** Implementar `POST /api/login`; consulta interna por correo, `bcrypt.compare`, JWT firmado con `sub`, `rol`, `exp`; error genérico para credenciales incorrectas.
   - **Hecho cuando:** Usuario válido recibe JWT firmado con expiración; credenciales incorrectas no emiten token ni revelan la existencia del correo. **TC-05, TC-06**.
 
@@ -69,7 +71,7 @@
   - **Seguimiento Jira:** Responsable: **Ángel** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 5** (un día) · Estimación: **3 h** (propuesta a validar en planning).
   - **Trazabilidad:** H2, H5–H12 | RF-03, RF-09, RF-30, RF-31 | RNF-01, RNF-02, RNF-03.
   - **Depende de:** T4–T6.
-  - **Archivos/módulos:** `backend/services/usuarioService.js`, `backend/README.md`.
+  - **Archivos/módulos:** `backend/control/usuarioControl.js`, `backend/README.md`.
   - **Trabajo:** Documentar un procedimiento local controlado de creación de la primera cuenta administradora usando variables de entorno; no habilitar endpoint público nuevo ni roles elegibles en registro.
   - **Hecho cuando:** Existe un admin de prueba creado fuera del registro público, el procedimiento no expone secretos en Git y el intento de registrarse como admin sigue fallando. **TC-03, TC-09, TC-31**.
 
@@ -79,7 +81,7 @@
   - **Seguimiento Jira:** Responsable: **Ángel** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 5** (un día) · Estimación: **5 h** (propuesta a validar en planning).
   - **Trazabilidad:** H5 | RF-15, RF-20, RF-30 | RNF-03, RNF-05.
   - **Depende de:** T2, T3, T6.
-  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/services/proveedorService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `POST /api/proveedores/alta`; validar nombreComercial, correoContacto y telefono; acceso administrador.
   - **Hecho cuando:** Admin crea proveedor (201); cuerpo incompleto o correo inválido no se persiste; cliente recibe 403. **TC-15, TC-20, TC-30**.
 
@@ -87,7 +89,7 @@
   - **Seguimiento Jira:** Responsable: **Ángel** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 6** (un día) · Estimación: **4 h** (propuesta a validar en planning).
   - **Trazabilidad:** H6 | RF-16, RF-29, RF-30 | RNF-03, RNF-04, RNF-05.
   - **Depende de:** T8.
-  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/services/proveedorService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `GET /api/proveedores/obtenerVarios` y `GET /api/proveedores/obtenerUno/:id`, solo admin; proteger consultas y dar 404 en id inexistente.
   - **Hecho cuando:** Admin puede listar/ver detalle; identificador inexistente → 404; cliente → 403. **TC-16, TC-29, TC-30**.
 
@@ -95,7 +97,7 @@
   - **Seguimiento Jira:** Responsable: **Ángel** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 7** (un día) · Estimación: **4 h** (propuesta a validar en planning).
   - **Trazabilidad:** H7 | RF-17, RF-20, RF-29, RF-30 | RNF-03, RNF-05, RNF-06.
   - **Depende de:** T9.
-  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/services/proveedorService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `PUT /api/proveedores/actualizar/:id`; validar campos y preservar `_id` vinculado a productos.
   - **Hecho cuando:** Modificación válida persiste; inválida no deja cambios parciales; id inexistente → 404; token cliente → 403. **TC-17, TC-20, TC-29, TC-30**.
 
@@ -103,7 +105,7 @@
   - **Seguimiento Jira:** Responsable: **Ángel** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 8** (un día) · Estimación: **6 h** (propuesta a validar en planning).
   - **Trazabilidad:** H8, H9 | RF-18, RF-19, RF-27, RF-29, RF-30 | RNF-03, RNF-06.
   - **Depende de:** T9, T13.
-  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/services/proveedorService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/proveedorControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `DELETE /api/proveedores/baja/:id`; si `Producto.exists({proveedorId:id})`, devolver 409; en otro caso eliminar; coordinar con altas de productos según plan para evitar huérfanos.
   - **Hecho cuando:** Proveedor libre se elimina; asociado se bloquea 409; inexistente → 404 y nunca queda un producto huérfano. **TC-18, TC-19, TC-27, TC-29, TC-30**.
 
@@ -113,7 +115,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 5** (un día) · Estimación: **6 h** (propuesta a validar en planning).
   - **Trazabilidad:** H3, H4, H10 | RF-10, RF-11, RF-12, RF-13, RF-14, RF-23, RF-29, RF-30 | RNF-02, RNF-03, RNF-04, RNF-05.
   - **Depende de:** T2, T3, T6.
-  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/services/productoService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `GET /api/productos/obtenerVarios?buscar=` y `/api/productos/obtenerUno/:id`; consulta autenticada por nombre/marca sin distinguir mayúsculas; incluir proveedor mediante `populate`, estados vacíos y 404.
   - **Hecho cuando:** Cliente/admin consultan productos y proveedor, sin token → 401, búsqueda funciona, producto inexistente → 404. **TC-10, TC-11, TC-12, TC-13, TC-14, TC-23, TC-29, TC-30**.
 
@@ -121,7 +123,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 6** (un día) · Estimación: **7 h** (propuesta a validar en planning).
   - **Trazabilidad:** H9 | RF-21, RF-22, RF-26, RF-27, RF-30 | RNF-03, RNF-05, RNF-06.
   - **Depende de:** T8, T6.
-  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/services/productoService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `POST /api/productos/alta`; validar nombre, marca, modelo, talla, precio, existencias y proveedorId; verificar existencia real del proveedor; preparar coordinación de concurrencia con T11.
   - **Hecho cuando:** Solo admin puede crear; proveedor omitido, malformado o inexistente → rechazo sin inserción; precio negativo/stock fraccionario → rechazo. **TC-21, TC-22, TC-26, TC-27, TC-30**.
 
@@ -129,7 +131,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 7** (un día) · Estimación: **5 h** (propuesta a validar en planning).
   - **Trazabilidad:** H11 | RF-24, RF-26, RF-27, RF-29, RF-30 | RNF-03, RNF-05, RNF-06.
   - **Depende de:** T12, T13.
-  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/services/productoService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `PUT /api/productos/actualizar/:id`; validar valores y nuevo proveedor si cambia; no guardar cambios parciales ante error.
   - **Hecho cuando:** Cambio válido persiste; proveedor inexistente/valor inválido no altera producto; id inexistente → 404; cliente → 403. **TC-24, TC-26, TC-27, TC-29, TC-30**.
 
@@ -137,7 +139,7 @@
   - **Seguimiento Jira:** Responsable: **Rogelio** · Clave Jira: `PENDIENTE` · Sprint: **Sprint 8** (un día) · Estimación: **3 h** (propuesta a validar en planning).
   - **Trazabilidad:** H12 | RF-25, RF-29, RF-30 | RNF-03, RNF-05.
   - **Depende de:** T12, T13.
-  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/services/productoService.js`, `backend/routers/rutas.js`.
+  - **Archivos/módulos:** `backend/control/productoControl.js`, `backend/routers/rutas.js`.
   - **Trabajo:** `DELETE /api/productos/baja/:id`; borrado autorizado sin afectar al proveedor.
   - **Hecho cuando:** El producto eliminado deja de aparecer en catálogo/inventario; inexistente → 404; cliente → 403. **TC-25, TC-29, TC-30**.
 
@@ -446,7 +448,7 @@ Dependencias: T8 y T6
 Responsable: [integrante]
 Sprint: [sprint acordado]
 Estimación: 7 h iniciales (revisar con equipo)
-Módulos: backend/control/productoControl.js, backend/services/productoService.js, backend/routers/rutas.js
+Módulos: backend/control/productoControl.js, backend/routers/rutas.js
 Trabajo: POST /api/productos/alta con verificación de proveedor existente
 Hecho cuando: Alta válida 201; sin proveedor/inexistente rechazo sin inserción;
              precio negativo/stock fraccionario rechazo; cliente 403.

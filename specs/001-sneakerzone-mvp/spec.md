@@ -13,6 +13,8 @@ Tecnologías previstas: **React con Vite y Bootstrap** (frontend), **Node.js y E
 
 El equipo utilizará **Bootstrap 5.3.9** como **único framework CSS** del MVP, integrado en React mediante clases CSS (`container`, `row`, `col`, `card`, `form-control`, `btn`, `table`, `alert`, etc.). **No se utilizará Tailwind CSS**, para evitar mantener dos sistemas de estilos durante los 15 días del proyecto. Los estilos particulares se definirán en `src/App.css` e `src/index.css`. Se priorizarán componentes React y el uso de Bootstrap CSS; no se dependerá del JavaScript imperativo de Bootstrap para controlar estado en React. **React Router DOM** se utilizará para las rutas del navegador y `fetch` nativo para consumir la API con `Authorization: Bearer <JWT>`.
 
+**Ajuste de arquitectura (3 de diciembre de 2026):** se sigue API-Deportes: CommonJS, lógica de MongoDB y autenticación en `control/`, firma JWT en `middleware/encodeToken.js` con `jwt-simple`, y `services/` reservado para APIs externas. Se conserva el contrato de SneakerZone (`nombre`, `correo`, `passwordHash`, roles y tres colecciones). Los parches instalados compatibles se registran en `package-lock.json`.
+
 ### Versiones acordadas (entorno de referencia)
 
 | Capa | Herramienta | Versión objetivo | Uso |
@@ -28,7 +30,7 @@ El equipo utilizará **Bootstrap 5.3.9** como **único framework CSS** del MVP, 
 | Backend | Express | **5.3.0** | API HTTP y rutas en `routers/rutas.js`. |
 | Backend | Mongoose | **9.11.4** | Modelos MongoDB y referencias de proveedores. |
 | Backend | `jwt-simple` | **0.6.0** | Firma y verificación del JWT. |
-| Backend | `bcrypt` | **6.0.0** | Hash y comprobación de contraseñas. |
+| Backend | `bcryptjs` | **3.0.3** | Hash bcrypt y comprobación de contraseñas, igual que API-Deportes. |
 | Backend | `dotenv` | **18.0.9** | Lectura de variables de entorno. |
 | Backend | `cors` | **2.8.5** | Origen permitido para el frontend durante desarrollo. |
 | Base de datos | MongoDB | **8.0.x** (fijar patch o clúster) | Colecciones `usuarios`, `proveedores` y `productos`. |
@@ -248,12 +250,12 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 
 | RF | Historia(s) | Componente o mecanismo de `plan.md` | Prueba / evidencia |
 |---|---|---|---|
-| RF-01 | H1 | Registro.jsx → usuarioControl → usuarioService → Usuario | TC-01 |
-| RF-02 | H1 | usuarioService; validación y unicidad de correo | TC-02 |
-| RF-03 | H1 | usuarioService; rol fijo cliente | TC-03 |
+| RF-01 | H1 | Registro.jsx → usuarioControl → Usuario | TC-01 |
+| RF-02 | H1 | usuarioControl; validación y unicidad de correo | TC-02 |
+| RF-03 | H1 | usuarioControl; rol fijo cliente | TC-03 |
 | RF-04 | H1 | routers/rutas.js; ausencia de CRUD usuario | TC-04 |
 | RF-05 | H2 | Login.jsx; iniciarSesion; JWT firmado | TC-05 |
-| RF-06 | H2 | usuarioService; validación de credenciales | TC-06 |
+| RF-06 | H2 | usuarioControl; validación de credenciales | TC-06 |
 | RF-07 | H2 | data/sesion.js; cierre de sesión | TC-07 |
 | RF-08 | H2–H12 | middleware/decodeToken; cuenta existente | TC-08 |
 | RF-09 | H2, H5–H12 | middleware/verificarAdministrador | TC-09 |
@@ -266,21 +268,21 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 | RF-16 | H6 | AdminProveedores.jsx; GET obtenerVarios / obtenerUno | TC-16 |
 | RF-17 | H7 | AdminProveedores.jsx; actualizarProveedor | TC-17 |
 | RF-18 | H8 | AdminProveedores.jsx; eliminarProveedor | TC-18 |
-| RF-19 | H8, H9 | proveedorService; comprobación Producto.exists; 409 | TC-19 |
-| RF-20 | H5, H7 | proveedorService; validación de campos | TC-20 |
+| RF-19 | H8, H9 | proveedorControl; comprobación Producto.exists; 409 | TC-19 |
+| RF-20 | H5, H7 | proveedorControl; validación de campos | TC-20 |
 | RF-21 | H9 | AdminProductos.jsx; crearProducto y proveedorId | TC-21 |
-| RF-22 | H9 | productoService; validar proveedor existente | TC-22 |
+| RF-22 | H9 | productoControl; validar proveedor existente | TC-22 |
 | RF-23 | H10 | AdminProductos.jsx; obtenerVarios/UnoProductos | TC-23 |
 | RF-24 | H11 | AdminProductos.jsx; actualizarProducto; proveedorId | TC-24 |
 | RF-25 | H12 | AdminProductos.jsx; eliminarProducto | TC-25 |
-| RF-26 | H9, H11 | productoService; validación de talla/precio/existencias | TC-26 |
-| RF-27 | H9, H11 | productoService y proveedorService; consistencia 1:N | TC-27 |
-| RF-28 | H1–H12 | modelo/Usuario.js, Proveedor.js, Producto.js; MongoDB | TC-28 |
+| RF-26 | H9, H11 | productoControl; validación de talla/precio/existencias | TC-26 |
+| RF-27 | H9, H11 | productoControl y proveedorControl; consistencia 1:N | TC-27 |
+| RF-28 | H1–H12 | modelo/usuario.js, Proveedor.js, Producto.js; MongoDB | TC-28 |
 | RF-29 | H6–H8, H10–H12 | control y services; error HTTP 404 | TC-29 |
 | RF-30 | H2–H12 | decodeToken + verificarAdministrador en rutas | TC-30 |
 | RF-31 | H1, H2 | routers/rutas.js; solo registro y login públicos | TC-31 |
 
-**Trazabilidad de RNF:** RNF-01 → hash de credenciales (`usuarioService`) y TC-01/TC-05; RNF-02 → firma y validación JWT (`decodeToken`) y TC-05/TC-08; RNF-03 → permisos (`verificarAdministrador`) y TC-09/TC-30; RNF-04 → medición P95 con los volúmenes del spec; RNF-05 → componentes React y respuestas de validación; RNF-06 → integridad referencial y TC-19/TC-22/TC-27; RNF-07 → ejecución React/Vite + Express/Mongoose sobre tres colecciones y `src/Models` en frontend; RNF-08 → matriz H–RF–RNF–TC y evidencias asociadas a tareas/commits.
+**Trazabilidad de RNF:** RNF-01 → hash de credenciales (`usuarioControl`) y TC-01/TC-05; RNF-02 → firma y validación JWT (`decodeToken`) y TC-05/TC-08; RNF-03 → permisos (`verificarAdministrador`) y TC-09/TC-30; RNF-04 → medición P95 con los volúmenes del spec; RNF-05 → componentes React y respuestas de validación; RNF-06 → integridad referencial y TC-19/TC-22/TC-27; RNF-07 → ejecución React/Vite + Express/Mongoose sobre tres colecciones y `src/Models` en frontend; RNF-08 → matriz H–RF–RNF–TC y evidencias asociadas a tareas/commits.
 
 **Arquitectura acordada para esta versión:** frontend `frontend/mi-react/src/components`, `src/data`, `src/Models`, `App.jsx`, `main.jsx`; backend `backend/config`, `control`, `middleware`, `modelo`, `routers/rutas.js`, `services`, `app.js`. Este detalle implementa los requisitos anteriores y no incorpora nuevas funciones de usuario, compras ni colecciones.
 

@@ -1,6 +1,6 @@
 
 const express = require('express');
-const { registrarUsuario } = require('../control/usuarioControl');
+const { registrarUsuario, iniciarSesion } = require('../control/usuarioControl');
 
 const router = express.Router();
 
@@ -8,6 +8,7 @@ const router = express.Router();
 // Rutas publicas de autenticacion (unicas sin decodeToken)
 // ---------------------------------------------------------------------------
 router.post('/usuarios/registro', registrarUsuario);
+router.post('/login', iniciarSesion);
 
 
 
