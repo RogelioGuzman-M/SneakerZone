@@ -14,13 +14,15 @@ const usuarioSchema = new mongoose.Schema(
       required: [true, 'El correo es obligatorio'],
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'El correo no tiene un formato válido']
     },
 
     passwordHash: {
       type: String,
       required: [true, 'La contraseña es obligatoria'],
-      select: false
+      select: false,
+      match: [/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/, 'La contraseña debe almacenarse como hash bcrypt']
     },
 
     rol: {

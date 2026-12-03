@@ -73,6 +73,8 @@ const productoSchema = new mongoose.Schema(
 );
 
 productoSchema.index({ proveedorId: 1 });
+productoSchema.index({ nombre: 1 });
+productoSchema.index({ marca: 1 });
 
 const Producto = mongoose.model(
   'Producto',

@@ -1,6 +1,9 @@
 
 const mongoose = require('mongoose');
 require('dotenv').config();
+const Usuario = require('../modelo/usuario');
+const Proveedor = require('../modelo/proveedor');
+const Producto = require('../modelo/producto');
 
 const conectarDB = async () => {
   const uriAtlas = (process.env.MONGODB_ATLAS_URI || '').trim();
@@ -20,6 +23,8 @@ const conectarDB = async () => {
       await mongoose.connect(uriAtlas, {
         serverSelectionTimeoutMS: 10000
       });
+
+      await Promise.all([Usuario.init(), Proveedor.init(), Producto.init()]);
 
       console.log('MongoDB Atlas conectado correctamente');
       console.log(`Base de datos: ${mongoose.connection.name}`);
@@ -43,6 +48,8 @@ const conectarDB = async () => {
     await mongoose.connect(uriAlternativa, {
       serverSelectionTimeoutMS: 10000
     });
+
+    await Promise.all([Usuario.init(), Proveedor.init(), Producto.init()]);
 
     console.log('MongoDB conectado correctamente');
     console.log(`Base de datos: ${mongoose.connection.name}`);

@@ -4,36 +4,27 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
-const conectarDB = require('./config/db');
+const conectarDB = require('./config/conexion');
 
 
 const rutas = require('./routers/rutas');
-const { manejadorErrores } = require('./middleware/errores');
+const { crearError, manejadorErrores } = require('./middleware/errores');
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 
 // Middlewares generales
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// Ruta de prueba
-app.get('/', (req, res) => {
-  res.status(200).json({
-    mensaje: 'API SneakerZone funcionando correctamente'
-  });
-});
 
 // Rutas principales
 app.use('/api', rutas);
 
 // Middleware para rutas no encontradas
 app.use((req, res, next) => {
-  res.status(404).json({
-    mensaje: 'Ruta no encontrada'
-  });
+  next(crearError(404, 'Ruta no encontrada', 'RUTA_NO_ENCONTRADA'));
 });
 
 // Middleware de errores de la T3
@@ -54,6 +45,8 @@ const iniciarServidor = async () => {
   }
 };
 
-iniciarServidor();
+if (require.main === module) {
+  iniciarServidor();
+}
 
 module.exports = app;

@@ -1,11 +1,14 @@
 
 const express = require('express');
+const { registrarUsuario } = require('../control/usuarioControl');
 
 const router = express.Router();
 
-// Ruta para verificar que la API funciona
-router.get('/health', (_req, res) => {
-  res.json({ status: 'ok' });
-});
+// ---------------------------------------------------------------------------
+// Rutas publicas de autenticacion (unicas sin decodeToken)
+// ---------------------------------------------------------------------------
+router.post('/usuarios/registro', registrarUsuario);
+
+
 
 module.exports = router;
