@@ -1,14 +1,23 @@
-export const crearError = (status, mensaje, codigo = "ERROR_SOLICITUD", detalles = null) => {
+
+const crearError = (
+  status,
+  mensaje,
+  codigo = "ERROR_SOLICITUD",
+  detalles = null
+) => {
   const err = new Error(mensaje);
+
   err.status = status;
   err.codigo = codigo;
+
   if (detalles) {
     err.detalles = detalles;
   }
+
   return err;
 };
 
-export const manejadorErrores = (err, req, res, next) => {
+const manejadorErrores = (err, req, res, next) => {
   let status = err.status || 500;
   let codigo = err.codigo || "ERROR_INTERNO";
   let mensaje = err.message || "Ocurrió un error inesperado.";
@@ -17,10 +26,12 @@ export const manejadorErrores = (err, req, res, next) => {
     status = 400;
     codigo = "ID_INVALIDO";
     mensaje = "El identificador enviado no tiene un formato válido.";
+
   } else if (err.name === "ValidationError") {
     status = 422;
     codigo = "DATOS_INVALIDOS";
     mensaje = "Revisa los datos enviados; algunos campos no son válidos.";
+
   } else if (err.code === 11000) {
     status = 409;
     codigo = "REGISTRO_DUPLICADO";
@@ -36,8 +47,8 @@ export const manejadorErrores = (err, req, res, next) => {
   const respuesta = {
     error: {
       codigo,
-      mensaje,
-    },
+      mensaje
+    }
   };
 
   if (err.detalles && status < 500) {
@@ -45,4 +56,10 @@ export const manejadorErrores = (err, req, res, next) => {
   }
 
   res.status(status).json(respuesta);
+};
+
+// Exportaciones CommonJS
+module.exports = {
+  crearError,
+  manejadorErrores
 };

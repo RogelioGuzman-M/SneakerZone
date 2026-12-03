@@ -1,42 +1,59 @@
-import cors from "cors";
-import dotenv from "dotenv";
-import express from "express";
-import rutas from "./routers/rutas.js";
-import { crearError, manejadorErrores } from "./middleware/errores.js";
 
-dotenv.config();
+require('dotenv').config();
+
+const express = require('express');
+const cors = require('cors');
+
+const conectarDB = require('./config/db');
+
+
+const rutas = require('./routers/rutas');
+const { manejadorErrores } = require('./middleware/errores');
 
 const app = express();
-const port = Number(process.env.PORT) || 3000;
-const origenFrontend = process.env.FRONTEND_URL || "http://localhost:5173";
 
-app.use(
-  cors({
-    origin: origenFrontend,
-    credentials: true,
-  })
-);
+const PORT = process.env.PORT || 3000;
+
+// Middlewares generales
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (_request, response) => {
-  response.json({ message: "SneakerZone API" });
+// Ruta de prueba
+app.get('/', (req, res) => {
+  res.status(200).json({
+    mensaje: 'API SneakerZone funcionando correctamente'
+  });
 });
 
-app.get("/health", (_request, response) => {
-  response.json({ status: "ok" });
+// Rutas principales
+app.use('/api', rutas);
+
+// Middleware para rutas no encontradas
+app.use((req, res, next) => {
+  res.status(404).json({
+    mensaje: 'Ruta no encontrada'
+  });
 });
 
-// Montaje único bajo /api
-app.use("/api", rutas);
-
-// 404 uniforme para rutas inexistentes
-app.use((_req, _res, next) => {
-  next(crearError(404, "La ruta solicitada no existe.", "RUTA_NO_ENCONTRADA"));
-});
-
-// Manejo uniforme de errores (siempre antes de listen)
+// Middleware de errores de la T3
 app.use(manejadorErrores);
 
-app.listen(port, () => {
-  console.log(`SneakerZone API running on http://localhost:${port}`);
-});
+// Conectar MongoDB antes de iniciar Express
+const iniciarServidor = async () => {
+  try {
+    await conectarDB();
+
+    app.listen(PORT, () => {
+      console.log(`Servidor SneakerZone en puerto ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error('No se pudo iniciar el servidor:', error.message);
+    process.exit(1);
+  }
+};
+
+iniciarServidor();
+
+module.exports = app;

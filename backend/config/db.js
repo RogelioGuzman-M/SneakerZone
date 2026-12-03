@@ -1,0 +1,59 @@
+
+const mongoose = require('mongoose');
+require('dotenv').config();
+
+const conectarDB = async () => {
+  const uriAtlas = (process.env.MONGODB_ATLAS_URI || '').trim();
+  const uriAlternativa = (process.env.MONGODB_URI || '').trim();
+
+  if (!uriAtlas && !uriAlternativa) {
+    throw new Error(
+      'No hay ninguna URI de MongoDB configurada en .env'
+    );
+  }
+
+  // Intentar primero MongoDB Atlas
+  if (uriAtlas) {
+    try {
+      console.log('Conectando SneakerZone con MongoDB Atlas...');
+
+      await mongoose.connect(uriAtlas, {
+        serverSelectionTimeoutMS: 10000
+      });
+
+      console.log('MongoDB Atlas conectado correctamente');
+      console.log(`Base de datos: ${mongoose.connection.name}`);
+
+      return;
+    } catch (errorAtlas) {
+      console.error(
+        `Error al conectar con Atlas: ${errorAtlas.message}`
+      );
+
+      if (!uriAlternativa) {
+        throw errorAtlas;
+      }
+
+      console.log('Intentando conexión alternativa...');
+    }
+  }
+
+  // Conexión alternativa únicamente si está configurada
+  try {
+    await mongoose.connect(uriAlternativa, {
+      serverSelectionTimeoutMS: 10000
+    });
+
+    console.log('MongoDB conectado correctamente');
+    console.log(`Base de datos: ${mongoose.connection.name}`);
+
+  } catch (error) {
+    console.error(
+      `Error al conectar con MongoDB: ${error.message}`
+    );
+
+    throw error;
+  }
+};
+
+module.exports = conectarDB;

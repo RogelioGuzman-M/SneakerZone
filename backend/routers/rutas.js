@@ -1,9 +1,11 @@
-import { Router } from "express";
 
-const router = Router();
+const express = require('express');
 
-router.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+const router = express.Router();
+
+// Ruta para verificar que la API funciona
+router.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
 });
 
-export default router;
+module.exports = router;
