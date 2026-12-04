@@ -6,7 +6,8 @@
     "scripts": {
         "test": "node --test",
         "dev": "node --watch app.js",
-        "start": "node app.js"
+        "start": "node app.js",
+        "crear-admin": "node crearAdmin.js"
     },
     "keywords": [],
     "author": "",

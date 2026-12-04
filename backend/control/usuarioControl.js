@@ -96,4 +96,46 @@ const iniciarSesion = async (req, res, next) => {
   }
 };
 
-module.exports = { registrarUsuario, iniciarSesion };
+// T7: alta inicial del administrador.
+// Solo la usa el script crearAdmin.js con los datos del .env.
+// No tiene ruta en rutas.js, por eso no es un endpoint público.
+const crearAdministradorInicial = async ({ nombre, correo, password }) => {
+  const detalles = {};
+  if (typeof nombre !== 'string' || !nombre.trim()) {
+    detalles.ADMIN_NOMBRE = 'El nombre es obligatorio.';
+  }
+  if (typeof correo !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+    detalles.ADMIN_CORREO = 'Escribe un correo válido.';
+  }
+  if (typeof password !== 'string' || password.trim().length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+    detalles.ADMIN_PASSWORD = 'La contraseña debe tener al menos 8 caracteres y como máximo 72 bytes UTF-8.';
+  }
+  if (Object.keys(detalles).length) {
+    throw crearError(422, 'Revisa los datos del administrador en el archivo .env.', 'DATOS_INVALIDOS', detalles);
+  }
+
+  const correoNormalizado = correo.trim().toLowerCase();
+
+  // Si el correo ya existe no se cambia nada: no se duplica ni se asciende a un cliente.
+  const existente = await Usuario.findOne({ correo: correoNormalizado });
+  if (existente) {
+    if (existente.rol === 'administrador') {
+      return { creado: false, mensaje: 'Ya existe un administrador con ese correo. No se hizo ningún cambio.' };
+    }
+    return { creado: false, mensaje: 'Ese correo pertenece a una cuenta de cliente. No se convierte en administrador.' };
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const admin = new Usuario({
+    nombre: nombre.trim(), correo: correoNormalizado, passwordHash, rol: 'administrador'
+  });
+  await admin.save();
+
+  return {
+    creado: true,
+    mensaje: 'Administrador creado correctamente.',
+    usuario: { id: admin._id.toString(), nombre: admin.nombre, correo: admin.correo, rol: admin.rol }
+  };
+};
+
+module.exports = { registrarUsuario, iniciarSesion, crearAdministradorInicial };
