@@ -250,7 +250,7 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 
 | RF | Historia(s) | Componente o mecanismo de `plan.md` | Prueba / evidencia |
 |---|---|---|---|
-| RF-01 | H1 | Registro.jsx → usuarioControl → Usuario | TC-01 |
+| RF-01 | H1 | AltaClienteAdmin.jsx → usuarioControl → Usuario | TC-01 |
 | RF-02 | H1 | usuarioControl; validación y unicidad de correo | TC-02 |
 | RF-03 | H1 | usuarioControl; rol fijo cliente | TC-03 |
 | RF-04 | H1 | routers/rutas.js; ausencia de CRUD usuario | TC-04 |
@@ -280,7 +280,7 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 | RF-28 | H1–H12 | modelo/usuario.js, Proveedor.js, Producto.js; MongoDB | TC-28 |
 | RF-29 | H6–H8, H10–H12 | control y services; error HTTP 404 | TC-29 |
 | RF-30 | H2–H12 | decodeToken + verificarAdministrador en rutas | TC-30 |
-| RF-31 | H1, H2 | routers/rutas.js; solo registro y login públicos | TC-31 |
+| RF-31 | H1, H2 | routers/rutas.js; login público y alta de cliente protegida | TC-31 |
 
 **Trazabilidad de RNF:** RNF-01 → hash de credenciales (`usuarioControl`) y TC-01/TC-05; RNF-02 → firma y validación JWT (`decodeToken`) y TC-05/TC-08; RNF-03 → permisos (`verificarAdministrador`) y TC-09/TC-30; RNF-04 → medición P95 con los volúmenes del spec; RNF-05 → componentes React y respuestas de validación; RNF-06 → integridad referencial y TC-19/TC-22/TC-27; RNF-07 → ejecución React/Vite + Express/Mongoose sobre tres colecciones y `src/Models` en frontend; RNF-08 → matriz H–RF–RNF–TC y evidencias asociadas a tareas/commits.
 
