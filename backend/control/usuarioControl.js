@@ -33,7 +33,8 @@ const registrarUsuario = async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    // Lista explícita: rol, activo, _id y passwordHash del cliente se ignoran.
+    // Lista explícita: rol, activo, _id y passwordHash del cliente se ignoran;
+    // el registro público nunca permite elegir rol ni crear administradores.
     const cuenta = new Usuario({
       nombre: nombre.trim(), correo: correoNormalizado, passwordHash, rol: 'cliente'
     });
@@ -96,6 +97,7 @@ const iniciarSesion = async (req, res, next) => {
   }
 };
 
+HEAD
 // T7: alta inicial del administrador.
 // Solo la usa el script crearAdmin.js con los datos del .env.
 // No tiene ruta en rutas.js, por eso no es un endpoint público.
@@ -139,3 +141,6 @@ const crearAdministradorInicial = async ({ nombre, correo, password }) => {
 };
 
 module.exports = { registrarUsuario, iniciarSesion, crearAdministradorInicial };
+
+module.exports = { registrarUsuario, iniciarSesion };
+3aa2f01 (SNK-22 T7: alta inicial segura de administrador y documentacion)

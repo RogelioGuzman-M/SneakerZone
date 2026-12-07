@@ -12,7 +12,7 @@ La conexión de `config/db.js` intenta Atlas y después la alternativa configura
 
 `POST /api/usuarios/registro`
 
-```json
+ HEAD
 { "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
 ```
 
@@ -54,3 +54,6 @@ Remove-Item Env:RUN_MONGO_TESTS
 `test/mongo.test.js` utiliza `MONGODB_TEST_URI` si está definida; en otro caso intenta las conexiones configuradas en el proyecto. Siempre reemplaza el nombre de base por uno nuevo `sneakerzone_test_<pid>_<fecha>`. Crea registros de prueba y elimina exclusivamente esa base al terminar, comprobando su nombre. Requiere permisos MongoDB para crear y eliminar esa base temporal.
 
 La comparación por tarea y las versiones instaladas están en `../specs/001-sneakerzone-mvp/comparacion-api-deportes.md`.
+
+{ "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
+ 3aa2f01 (SNK-22 T7: alta inicial segura de administrador y documentacion)
