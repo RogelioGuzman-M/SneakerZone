@@ -113,7 +113,7 @@ sneakerzone/
 
 | Módulo de clase adaptado | Responsabilidad | Historias | RF | RNF |
 |---|---|---|---|---|
-| `mi-react/src/components/Login.jsx`, `AltaClienteAdmin.jsx` | Formularios públicos de autenticación | H1–H2 | RF-01–RF-07, RF-31 | RNF-01, RNF-05 |
+| `mi-react/src/components/Login.jsx`, `AltaClienteAdmin.jsx` | Login público y alta administrativa protegida | H1–H2 | RF-01–RF-07, RF-31 | RNF-01, RNF-05 |
 | `mi-react/src/App.jsx`, `components/RutaProtegida.jsx`, `data/sesion.js` | Restringir navegación y cerrar sesión | H2–H4 | RF-07–RF-09, RF-14, RF-30 | RNF-02, RNF-03, RNF-05 |
 | `mi-react/src/components/Catalogo.jsx`, `DetalleProducto.jsx` | Consultar, buscar y ver detalles | H3–H4 | RF-10–RF-14 | RNF-04, RNF-05 |
 | `mi-react/src/components/AdminProveedores.jsx` | Formularios, listado y CRUD de proveedores | H5–H8 | RF-15–RF-20, RF-29–RF-30 | RNF-03, RNF-05, RNF-06 |
@@ -357,7 +357,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 | Historia | Requisitos funcionales del spec | Apartado del plan | Prueba / evidencia prevista |
 |---|---|---|---|
-| H1 | RF-01–RF-04, RF-28, RF-31 | 3, 4.1, 5, 6 | Registro correcto, correo repetido, rol forzado, ausencia de endpoints usuarios |
+| H1 | RF-01–RF-04, RF-28, RF-31 | 3, 4.1, 5, 6 | Alta administrativa correcta, correo repetido, intento anónimo rechazado, ausencia de CRUD usuarios |
 | H2 | RF-05–RF-09, RF-30–RF-31 | 3, 5, 6 | Login correcto/erróneo, cierre sesión, 401, 403 |
 | H3 | RF-10–RF-11, RF-13–RF-14, RF-30 | 3, 4.3, 5, 6 | Listado/detalle, vacío, sin JWT |
 | H4 | RF-12–RF-14, RF-30 | 3, 4.3, 5 | Buscar nombre/marca case-insensitive, sin coincidencias, 401 |
@@ -387,7 +387,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 ## 12. Verificación de alineación con la especificación y el repositorio
 
-- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `modelo/usuario.js`; pruebas de registro, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
+- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `modelo/usuario.js`; pruebas de alta administrativa, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
 - **H3–H4:** `GET /api/productos/obtenerVarios?buscar=` y `/obtenerUno/:id`; `Catalogo.jsx`, `DetalleProducto.jsx`; pruebas de búsqueda y bloqueo sin token (RF-10–RF-14).
 - **H5–H8:** cinco endpoints `/api/proveedores/...`; `AdminProveedores.jsx`, controlador y modelo; probar CRUD y rechazo 409 de borrado con productos (RF-15–RF-20, RF-29–RF-30).
 - **H9–H12:** cinco endpoints `/api/productos/...`; `AdminProductos.jsx`, controlador y modelo; probar CRUD, existencia de proveedor en alta/edición y bloqueo sin rol (RF-21–RF-27, RF-29–RF-30).
