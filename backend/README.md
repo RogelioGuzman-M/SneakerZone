@@ -12,7 +12,7 @@ La conexión de `config/db.js` intenta Atlas y después la alternativa configura
 
 `POST /api/usuarios/registro`
 
-```json
+ HEAD
 { "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
 ```
 
@@ -32,6 +32,15 @@ El token se firma con HS256 mediante jwt-simple y contiene únicamente `sub`, `r
 
 Solo están implementadas las rutas de registro y login. No hay listado, edición ni eliminación pública de usuarios. La verificación de tokens y permisos de las futuras rutas protegidas corresponde a T6; la firma de T5 no sustituye esa tarea. Las pantallas React siguen correspondiendo a T17.
 
+## T7: alta inicial del administrador
+
+El registro público siempre crea clientes, así que el primer administrador se crea desde la terminal con un script local. No existe ningún endpoint para esto.
+
+1. En tu `.env` (nunca en Git) define `ADMIN_NOMBRE`, `ADMIN_CORREO` y `ADMIN_PASSWORD` (mínimo 8 caracteres).
+2. Desde `backend` ejecuta `npm run crear-admin`.
+
+El script `crearAdmin.js` se conecta a MongoDB, llama a `crearAdministradorInicial` de `control/usuarioControl.js`, guarda la contraseña como hash bcrypt con rol `administrador` y se desconecta. Si el correo ya existe no modifica nada: no duplica la cuenta ni convierte a un cliente en administrador. Después puedes iniciar sesión con `POST /api/login` y el token tendrá `rol: "administrador"`. Un intento de registrarse como administrador por `POST /api/usuarios/registro` sigue creando un cliente.
+
 ## Pruebas
 
 `npm test` ejecuta las pruebas locales HTTP y de modelos en `test/autenticacion.test.js`, sustituyendo las consultas MongoDB. La integración real se activa en PowerShell con:
@@ -45,3 +54,6 @@ Remove-Item Env:RUN_MONGO_TESTS
 `test/mongo.test.js` utiliza `MONGODB_TEST_URI` si está definida; en otro caso intenta las conexiones configuradas en el proyecto. Siempre reemplaza el nombre de base por uno nuevo `sneakerzone_test_<pid>_<fecha>`. Crea registros de prueba y elimina exclusivamente esa base al terminar, comprobando su nombre. Requiere permisos MongoDB para crear y eliminar esa base temporal.
 
 La comparación por tarea y las versiones instaladas están en `../specs/001-sneakerzone-mvp/comparacion-api-deportes.md`.
+
+{ "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
+ 3aa2f01 (SNK-22 T7: alta inicial segura de administrador y documentacion)
