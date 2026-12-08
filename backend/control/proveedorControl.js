@@ -1,4 +1,5 @@
 
+const mongoose = require('mongoose');
 const Proveedor = require('../modelo/proveedor');
 const { crearError } = require('../middleware/errores');
 
@@ -102,6 +103,62 @@ const crear = async (req, res, next) => {
   }
 };
 
+// Campos públicos del proveedor (no se exponen campos internos como __v).
+const CAMPOS_PROVEEDOR = '_id nombreComercial correoContacto telefono direccion activo createdAt updatedAt';
+
+const formatearProveedor = (p) => ({
+  id: p._id,
+  nombreComercial: p.nombreComercial,
+  correoContacto: p.correoContacto,
+  telefono: p.telefono,
+  direccion: p.direccion,
+  activo: p.activo,
+  createdAt: p.createdAt,
+  updatedAt: p.updatedAt
+});
+
+// GET /api/proveedores/obtenerVarios (T9 · H6 · RF-16, RF-30)
+const obtenerVarios = async (req, res, next) => {
+  try {
+    const proveedores = await Proveedor.find({})
+      .select(CAMPOS_PROVEEDOR)
+      .sort({ nombreComercial: 1 })
+      .lean();
+
+    return res.status(200).json({
+      total: proveedores.length,
+      proveedores: proveedores.map(formatearProveedor)
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// GET /api/proveedores/obtenerUno/:id (T9 · H6 · RF-16, RF-29, RF-30)
+const obtenerUno = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // Id con formato inválido: 400 sin consultar MongoDB.
+    if (!mongoose.Types.ObjectId.isValid(id) || String(new mongoose.Types.ObjectId(id)) !== id) {
+      throw crearError(400, 'El identificador enviado no tiene un formato válido.', 'ID_INVALIDO');
+    }
+
+    const proveedor = await Proveedor.findById(id).select(CAMPOS_PROVEEDOR).lean();
+
+    // RF-29: proveedor inexistente → 404
+    if (!proveedor) {
+      throw crearError(404, 'Proveedor no encontrado.', 'PROVEEDOR_NO_ENCONTRADO');
+    }
+
+    return res.status(200).json({ proveedor: formatearProveedor(proveedor) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
-  crear
+  crear,
+  obtenerVarios,
+  obtenerUno
 };
