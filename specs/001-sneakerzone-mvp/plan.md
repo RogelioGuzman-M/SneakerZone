@@ -7,7 +7,7 @@
 
 ## 1. Objetivo y alcance
 
-Construir una aplicación web de catálogo de tenis con registro público de **clientes**, inicio de sesión obligatorio y autorización mediante JWT. Usuarios autenticados consultarán y buscarán productos; administradores gestionarán proveedores y productos con CRUD completo. MongoDB tendrá **tres colecciones de dominio**: `usuarios`, `proveedores`, `productos` (RF-28). El módulo de usuarios **solo crea** cuentas: no habrá endpoints o pantallas para actualizar, eliminar o listar usuarios (RF-01–RF-04). La autenticación podrá efectuar una búsqueda **interna** por correo, sin exponer una API de lectura de usuarios.
+Construir una aplicación web de catálogo de tenis con alta administrativa de **clientes**, inicio de sesión obligatorio y autorización mediante JWT. Usuarios autenticados consultarán y buscarán productos; administradores gestionarán proveedores y productos con CRUD completo. MongoDB tendrá **tres colecciones de dominio**: `usuarios`, `proveedores`, `productos` (RF-28). El módulo de usuarios **solo crea** cuentas: no habrá endpoints o pantallas para actualizar, eliminar o listar usuarios (RF-01–RF-04). La autenticación podrá efectuar una búsqueda **interna** por correo, sin exponer una API de lectura de usuarios.
 
 **Dependencia de negocio:** `producto.proveedorId` es obligatorio y debe existir en `proveedores`; no se puede borrar un proveedor con productos asociados (RF-19, RF-21, RF-22, RF-24, RF-27; RNF-06). Quedan fuera carrito, compra, pagos, pedidos, perfil editable, recuperación de contraseña y cuarta colección, conforme al spec.
 
@@ -32,7 +32,7 @@ Navegador → mi-react (React + Vite)
                usuarios | proveedores | productos
 ```
 
-- `POST /api/usuarios/registro` y `POST /api/login` son públicos; las demás rutas requieren `decodeToken` (RF-31, RF-08).
+- `POST /api/login` es público; `POST /api/usuarios/registro` requiere `decodeToken` y `verificarAdministrador` (RF-01, RF-03, RF-31). Las demás rutas de negocio también requieren autenticación según su rol.
 - Las rutas del catálogo usan únicamente `decodeToken`; las operaciones CRUD administrativas aplican **además** `verificarAdministrador` (RF-09, RF-30).
 - La aplicación React restringe pantallas por sesión/rol, pero la autorización real se valida en Express (RNF-02, RNF-03).
 - No se incorpora compra, carrito ni CRUD de usuarios. La autenticación consulta internamente un usuario, sin exponer endpoints para listarlos, editarlos o borrarlos (RF-04).
@@ -82,7 +82,7 @@ sneakerzone/
         │   ├── assets/
         │   ├── components/
         │   │   ├── Login.jsx
-        │   │   ├── Registro.jsx
+        │   │   ├── AltaClienteAdmin.jsx
         │   │   ├── Catalogo.jsx
         │   │   ├── DetalleProducto.jsx
         │   │   ├── AdminProveedores.jsx
@@ -113,7 +113,7 @@ sneakerzone/
 
 | Módulo de clase adaptado | Responsabilidad | Historias | RF | RNF |
 |---|---|---|---|---|
-| `mi-react/src/components/Login.jsx`, `Registro.jsx` | Formularios públicos de autenticación | H1–H2 | RF-01–RF-07, RF-31 | RNF-01, RNF-05 |
+| `mi-react/src/components/Login.jsx`, `AltaClienteAdmin.jsx` | Login público y alta administrativa protegida | H1–H2 | RF-01–RF-07, RF-31 | RNF-01, RNF-05 |
 | `mi-react/src/App.jsx`, `components/RutaProtegida.jsx`, `data/sesion.js` | Restringir navegación y cerrar sesión | H2–H4 | RF-07–RF-09, RF-14, RF-30 | RNF-02, RNF-03, RNF-05 |
 | `mi-react/src/components/Catalogo.jsx`, `DetalleProducto.jsx` | Consultar, buscar y ver detalles | H3–H4 | RF-10–RF-14 | RNF-04, RNF-05 |
 | `mi-react/src/components/AdminProveedores.jsx` | Formularios, listado y CRUD de proveedores | H5–H8 | RF-15–RF-20, RF-29–RF-30 | RNF-03, RNF-05, RNF-06 |
@@ -144,7 +144,7 @@ sneakerzone/
   nombre: String,          // obligatorio, trim
   correo: String,          // obligatorio, normalizado minúsculas, unique index
   passwordHash: String,    // obligatorio; nunca se retorna
-  rol: 'cliente' | 'administrador', // registro público: siempre 'cliente'
+  rol: 'cliente' | 'administrador', // alta administrativa: siempre 'cliente'
   createdAt: Date
 }
 ```
@@ -208,7 +208,7 @@ Se mantiene el prefijo global `/api`, configurado en `app.js` con `app.use('/api
 
 | Método | Ruta dentro de `rutas.js` | URL completa | Middleware | Controlador | Historias / requisitos |
 |---|---|---|---|---|---|
-| POST | `/usuarios/registro` | `/api/usuarios/registro` | público | `registrarUsuario` | H1; RF-01–RF-04, RF-31 |
+| POST | `/usuarios/registro` | `/api/usuarios/registro` | `decodeToken`, `verificarAdministrador` | `registrarUsuario` | H1; RF-01–RF-04, RF-31 |
 | POST | `/login` | `/api/login` | público | `iniciarSesion` | H2; RF-05–RF-06, RF-31 |
 | POST | `/proveedores/alta` | `/api/proveedores/alta` | `decodeToken`, `verificarAdministrador` | `crearProveedor` | H5; RF-15, RF-20, RF-30 |
 | GET | `/proveedores/obtenerVarios` | `/api/proveedores/obtenerVarios` | `decodeToken`, `verificarAdministrador` | `obtenerVariosProveedores` | H6; RF-16, RF-30 |
@@ -284,8 +284,8 @@ Este código muestra **el contrato previsto**, no se afirma que ya esté impleme
 
 ## 6. Flujo JWT y rutas
 
-1. Navegante sin sesión ve `/login`, con vínculo a `/registro` (rutas de React, distintas de las URLs `/api`). Solo estos endpoints de negocio son públicos (H1–H2, RF-31).
-2. Registro valida y crea usuario con `rol=cliente` y `passwordHash`; no inicia sesión implícita (H1, RF-01–RF-04).
+1. Visitante sin sesión ve únicamente `/login` (React). El único endpoint público de negocio es `POST /api/login` (RF-31). No hay enlace ni ruta de alta administrativa.
+2. Un administrador autenticado accede al alta administrativa y crea clientes con `rol=cliente` y `passwordHash`; se requieren token y permiso de administrador, sin iniciar automáticamente la sesión del cliente (H1, RF-01–RF-04).
 3. Login valida correo y contraseña (`bcrypt.compare`), firma JWT con `{sub: usuario._id, rol: usuario.rol, exp}` y responde token (H2, RF-05–RF-06).
 4. Frontend guarda sesión preferentemente en memoria; al recargar vuelve a pedir login. Esto limita persistencia del token y evita depender de almacenamiento local persistente; usar HTTPS en despliegue (RNF-02). En cada petición protegida agrega `Authorization: Bearer <JWT>`.
 5. `decodeToken` valida firma y expiración; comprueba que la cuenta exista mediante consulta interna; `verificarAdministrador` aplica permiso por rol solo en rutas administrativas. Falta/token inválido → 401; rol sin autorización → 403 (RF-08–RF-09, RF-30).
@@ -323,7 +323,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 | DT-05 | Roles `cliente`, `administrador` y validación backend | No otorgar permisos por pantalla/inputs del cliente | RF-03, RF-09, RF-30 |
 | DT-06 | CRUD solo Proveedor/Producto; Usuario solo Create | Cumplir el alcance exacto del profesor | RF-01–RF-04, RF-15–RF-27 |
 | DT-07 | Referencia obligatoria `producto.proveedorId`, sin cascada | Evitar productos huérfanos | RF-19, RF-21–RF-22, RF-24, RF-27; RNF-06 |
-| DT-08 | Cuenta admin creada por script, no registro público | Evitar escalamiento de privilegios | RF-03, RF-31 |
+| DT-08 | Cuenta admin creada por script, no alta administrativa | Evitar escalamiento de privilegios | RF-03, RF-31 |
 | DT-09 | Una talla por registro, imagen vía URL opcional | Limitar alcance del MVP | RF-10, RF-26, RF-28 |
 | DT-10 | Pruebas API + frontend + verificación RF por RF | Trazabilidad auditable | RF-01–RF-31; RNF-08 |
 | DT-11 | Token en memoria del frontend (`src/data/sesion.js`) | Evitar persistencia de credencial en navegador; login tras recarga | RF-07–RF-08; RNF-02 |
@@ -347,9 +347,9 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 ## 10. Estrategia de pruebas y evidencias
 
 - **Backend:** pruebas de integración con Supertest y base de pruebas aislada; probar respuestas, permisos, persistencia y relaciones. Crear fixtures de usuario cliente, administrador y proveedores/productos.
-- **Frontend:** Vitest + React Testing Library para inicio, registro, catálogo, búsquedas, estado vacío, rutas protegidas, gestión administrativa y mensajes de error.
+- **Frontend:** Vitest + React Testing Library para inicio, alta administrativa, catálogo, búsquedas, estado vacío, rutas protegidas, gestión administrativa y mensajes de error.
 - **Integridad:** probar producto sin `proveedorId`, `proveedorId` malformado/inexistente, cambio a proveedor inexistente, eliminación de proveedor ocupado, y posible concurrencia entre alta y borrado.
-- **Seguridad:** registrar con rol admin forzado, credenciales erróneas, JWT ausente/vencido/firma alterada, cliente invocando endpoints de admin y ausencia de endpoints de actualización/eliminación/listado de usuarios.
+- **Seguridad:** intentar alta anónima o asignación de rol administrador, credenciales erróneas, JWT ausente/vencido/firma alterada, cliente invocando endpoints de admin y ausencia de endpoints de actualización/eliminación/listado de usuarios.
 - **Rendimiento:** entorno local con 100 usuarios, 100 proveedores y 500 productos; medir P95 de consultas sin red externa, objetivo <2 s (RNF-04).
 - **Evidencia SDD:** un caso de prueba o evidencia manual reproducible por cada RF, relacionado con H y RNF; la siguiente etapa `tasks.md` deberá conservar identificadores (RNF-08).
 
@@ -357,7 +357,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 | Historia | Requisitos funcionales del spec | Apartado del plan | Prueba / evidencia prevista |
 |---|---|---|---|
-| H1 | RF-01–RF-04, RF-28, RF-31 | 3, 4.1, 5, 6 | Registro correcto, correo repetido, rol forzado, ausencia de endpoints usuarios |
+| H1 | RF-01–RF-04, RF-28, RF-31 | 3, 4.1, 5, 6 | Alta administrativa correcta, correo repetido, intento anónimo rechazado, ausencia de CRUD usuarios |
 | H2 | RF-05–RF-09, RF-30–RF-31 | 3, 5, 6 | Login correcto/erróneo, cierre sesión, 401, 403 |
 | H3 | RF-10–RF-11, RF-13–RF-14, RF-30 | 3, 4.3, 5, 6 | Listado/detalle, vacío, sin JWT |
 | H4 | RF-12–RF-14, RF-30 | 3, 4.3, 5 | Buscar nombre/marca case-insensitive, sin coincidencias, 401 |
@@ -387,11 +387,11 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 ## 12. Verificación de alineación con la especificación y el repositorio
 
-- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `modelo/usuario.js`; pruebas de registro, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
+- **H1–H2:** `POST /api/usuarios/registro`, `POST /api/login`; `usuarioControl.js`, `modelo/usuario.js`; pruebas de alta administrativa, inicio de sesión, hash y JWT (RF-01–RF-09, RF-31).
 - **H3–H4:** `GET /api/productos/obtenerVarios?buscar=` y `/obtenerUno/:id`; `Catalogo.jsx`, `DetalleProducto.jsx`; pruebas de búsqueda y bloqueo sin token (RF-10–RF-14).
 - **H5–H8:** cinco endpoints `/api/proveedores/...`; `AdminProveedores.jsx`, controlador y modelo; probar CRUD y rechazo 409 de borrado con productos (RF-15–RF-20, RF-29–RF-30).
 - **H9–H12:** cinco endpoints `/api/productos/...`; `AdminProductos.jsx`, controlador y modelo; probar CRUD, existencia de proveedor en alta/edición y bloqueo sin rol (RF-21–RF-27, RF-29–RF-30).
-- **Transversales:** tres colecciones (RF-28), 404 por ID inexistente (RF-29), autorización por rol (RF-30), solo registro y login públicos (RF-31); RNF-01–RNF-08 se validan con las pruebas de seguridad, datos, accesibilidad, errores, rendimiento y trazabilidad de la sección 10.
+- **Transversales:** tres colecciones (RF-28), 404 por ID inexistente (RF-29), autorización por rol (RF-30), solo login público (RF-31); RNF-01–RNF-08 se validan con las pruebas de seguridad, datos, accesibilidad, errores, rendimiento y trazabilidad de la sección 10.
 
 **Control de cambios SDD:** Este plan se sincronizó con el `spec.md` de la versión 001: el contrato de endpoints `/api/login`, `/api/usuarios/registro`, `/api/proveedores/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` y `/api/productos/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` está documentado en ambos. Se mantienen H1–H12, RF-01–RF-31, RNF-01–RNF-08 y la prohibición de CRUD de usuarios. Las pruebas TC-01 a TC-31 son identificadores previstos para `tasks.md`, todavía no código implementado.
 
@@ -401,3 +401,21 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 La especificación establece `TC-01` a `TC-31` para verificar individualmente `RF-01` a `RF-31`. El `tasks.md` podrá agrupar varias comprobaciones en una tarea, pero deberá mencionar todos los identificadores RF y TC afectados. Los escenarios RNF-01–RNF-08 también requieren evidencia explícita; no se considerarán pruebas realizadas hasta contar con ejecuciones o registros verificables. **Este documento es un plan, no código ya implementado.**
 
 **Criterio de conformidad:** no incorporar endpoints distintos de los doce del apartado 5, salvo cambios aprobados primero en `spec.md`; no exponer operaciones `GET/PUT/PATCH/DELETE` de usuarios; no habilitar consulta anónima del catálogo; no registrar productos sin proveedor existente; no eliminar un proveedor referenciado.
+
+
+## Organización del equipo y control de versiones (actualización 7 de diciembre de 2026)
+
+| Clave | Integrante | Área principal | Rama individual |
+|---|---|---|---|
+| A | Rogelio (líder) | Usuarios, productos, integración y pruebas | `rogelio` |
+| B | Ángel | Seguridad, proveedores y pruebas | `angel` |
+| C | Luz María | React/Vite, interfaz, caché y pruebas | `luz-maria` |
+| D | Andrew Morales | Alta de proveedores, pruebas, documentación y accesibilidad | Rama personal por confirmar con el equipo (no inventar nombre) |
+
+**Modelo Git:** `main` (rama estable equivalente a *master* del ejemplo docente) ← `develop` (integración y pruebas) ← ramas personales. Cada persona conserva una rama de trabajo; Pull Request a `develop`, revisión por otra persona y merge tras autorización. Tras probar la integración, Pull Request `develop` → `main` para liberar una versión. La creación de la rama `develop` y la protección de ramas se verifican en GitHub; documentar este flujo no significa que esté configurado automáticamente.
+
+**Plan Jira:** se conservan los sprints 01–04 (30 de noviembre–3 de diciembre) y las tareas verificadas T1–T6 y T16. Se redistribuyen 32 tareas pendientes en los sprints 05–12 (4–11 de diciembre): una por integrante y día, con responsables y evidencias reales. Se conservan H1–H12, RF-01–RF-31, RNF-01–RNF-08 y tres colecciones; se amplía la planificación de T28 a T39. Los sprints pasados no se deben declarar ejecutados si no hay pruebas de ello. Fuente de asignaciones: tablero Jira SNK.
+
+**Regla docente vigente:** las cuentas de cliente las crea un administrador autenticado; no hay registro público ni botón «Crear cuenta» en Login. Las pruebas TC-01 a TC-04 se interpretan como creación administrativa autorizada, validación y rechazo de intentos anónimos/elección de rol.
+
+**Revisión de plan:** los módulos actuales permanecen bajo CommonJS en backend; la responsabilidad de T8 se transfirió a Andrew y se añadieron T29–T39 para pruebas, documentación, integración y accesibilidad. El alcance funcional y las tres colecciones no cambian.

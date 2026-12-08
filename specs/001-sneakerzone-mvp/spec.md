@@ -1,7 +1,7 @@
 # Spec 001 — MVP de SneakerZone
 
 ## Contexto y objetivo
-SneakerZone es una aplicación web para consultar un catálogo de tenis deportivos y casuales. El objetivo del MVP es que los clientes puedan **crear una cuenta, iniciar sesión y consultar o buscar tenis**, sin realizar compras. Los administradores mantendrán el catálogo mediante la gestión de **proveedores** y **productos**. Se utilizará Spec-Driven Development (SDD) para definir comportamientos verificables antes de la implementación.
+SneakerZone es una aplicación web para consultar un catálogo de tenis deportivos y casuales. El objetivo del MVP es que las cuentas sean creadas por administradores y los clientes puedan **iniciar sesión y consultar o buscar tenis**, sin realizar compras. Los administradores mantendrán el catálogo mediante la gestión de **proveedores** y **productos**. Se utilizará Spec-Driven Development (SDD) para definir comportamientos verificables antes de la implementación.
 
 La aplicación tendrá **tres colecciones en MongoDB: `usuarios`, `proveedores` y `productos`**. El **CRUD completo se implementará únicamente en `proveedores` y `productos`**. En `usuarios` **solo se permitirá crear cuentas**; no habrá funcionalidades ni endpoints para editar, eliminar o administrar usuarios mediante CRUD. El inicio de sesión consultará internamente la cuenta existente para validar las credenciales, pero esto no constituye una operación de consulta de usuarios expuesta al cliente.
 
@@ -24,7 +24,7 @@ El equipo utilizará **Bootstrap 5.3.9** como **único framework CSS** del MVP, 
 | Frontend | React y React DOM | **19.3.1** | Componentes, formularios y estado. |
 | Frontend | Vite | **8.3.6** (fijar patch instalado) | Servidor de desarrollo y compilación React. |
 | Frontend | `@vitejs/plugin-react` | **6.1.2** (fijar patch instalado) | Integración Vite–React. |
-| Frontend | React Router DOM | **19.3.1** (fijar patch instalado) | `/login`, `/registro`, `/catalogo`, `/catalogo/:id`, `/admin/proveedores` y `/admin/productos`. |
+| Frontend | React Router DOM | **19.3.1** (fijar patch instalado) | `/login`, `/catalogo`, `/catalogo/:id`, `/admin/proveedores` y `/admin/productos`. |
 | Frontend | Bootstrap | **5.3.9** | Diseño responsive, formularios, tablas y tarjetas. |
 | Frontend | JavaScript | **ES2022** | Lógica del cliente. |
 | Backend | Express | **5.3.0** | API HTTP y rutas en `routers/rutas.js`. |
@@ -50,7 +50,7 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 
 ### Reglas de implementación visual y trazabilidad
 
-- **H1–H2; RF-01–RF-09, RF-31; RNF-01–RNF-03, RNF-05:** formularios Bootstrap para registro/login, errores claros y rutas públicas; redirección por rol tras autenticar. El rol se verifica siempre en el backend.
+- **H1–H2; RF-01–RF-09, RF-31; RNF-01–RNF-03, RNF-05:** formularios Bootstrap para alta administrativa de clientes/login, errores claros y permisos de acceso; redirección por rol tras autenticar. El rol se verifica siempre en el backend.
 - **H3–H4; RF-10–RF-14; RNF-04–RNF-05:** catálogo responsive en tarjetas Bootstrap, buscador y detalle de tenis; estados de carga, error y vacío; sin carrito ni compra.
 - **H5–H8; RF-15–RF-20; RNF-05–RNF-06:** formulario y tabla Bootstrap para CRUD de proveedores, incluida la advertencia al intentar eliminar uno referenciado.
 - **H9–H12; RF-21–RF-27; RNF-05–RNF-06:** formulario y tabla Bootstrap para CRUD de productos, con selector obligatorio de proveedor existente y validación en el servidor.
@@ -59,12 +59,12 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 **Verificación de versiones:** el equipo deberá conservar `frontend/mi-react/package.json`, `frontend/mi-react/package-lock.json`, `backend/package.json` y `backend/package-lock.json`; documentar resultados de `node --version`, `npm --version` y `npm ls --depth=0`; y ejecutar compilación del frontend, arranque de API, conexión MongoDB, login y consultas protegidas como evidencia de compatibilidad. Esta verificación se asociará a **RNF-07 y RNF-08** en Jira y `tasks.md`.
 
 ## Usuarios / actores
-- **Persona sin autenticar:** puede acceder exclusivamente a las pantallas de **Iniciar sesión** y **Crear cuenta**. Al registrarse recibe el rol `cliente`. No puede ver el catálogo ni acceder a proveedores o productos.
+- **Persona sin autenticar:** solo puede acceder a **Iniciar sesión**; no dispone de alta administrativa ni puede consultar el catálogo, proveedores o productos.
 - **Cliente autenticado:** puede consultar el catálogo, buscar por nombre o marca, ver detalles y cerrar sesión. **No puede editar ni eliminar su cuenta**, ni crear, actualizar o eliminar proveedores o productos.
-- **Administrador autenticado:** puede consultar el catálogo y realizar el **CRUD completo de proveedores y productos**. No puede actualizar ni eliminar usuarios, ni hacerlo sobre su propia cuenta. La primera cuenta administradora se crea mediante un procedimiento inicial controlado, no a través del registro público.
+- **Administrador autenticado:** puede consultar el catálogo y realizar el **CRUD completo de proveedores y productos**. No puede actualizar ni eliminar usuarios, ni hacerlo sobre su propia cuenta. La primera cuenta administradora se crea mediante un procedimiento inicial controlado, no a través del alta administrativa.
 
 ## Historias de usuario
-- **H1:** Como persona nueva quiero crear una cuenta de cliente para poder ingresar a SneakerZone.
+- **H1:** Como administrador quiero crear cuentas de cliente para que estas personas puedan ingresar a SneakerZone.
 - **H2:** Como usuario registrado quiero iniciar y cerrar sesión para acceder solo a las funciones autorizadas.
 - **H3:** Como cliente autenticado quiero consultar el catálogo y los detalles de los tenis para conocer los productos disponibles.
 - **H4:** Como cliente autenticado quiero buscar tenis por nombre o marca para encontrar productos de mi interés.
@@ -80,9 +80,9 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
 ### Registro de usuarios (H1 — Solo Create)
-- **RF-01:** CUANDO una persona envíe el formulario **Crear cuenta** con nombre, correo y contraseña válidos, EL SISTEMA creará un registro en `usuarios` con rol fijo `cliente` y mostrará la confirmación.
+- **RF-01:** CUANDO un administrador autenticado envíe datos válidos para crear un cliente, EL SISTEMA creará un registro en `usuarios` con rol fijo `cliente` y confirmará el resultado.
 - **RF-02:** SI el correo ya existe, los campos requeridos están vacíos o los datos son inválidos, ENTONCES EL SISTEMA rechazará la creación e indicará el problema sin duplicar cuentas.
-- **RF-03:** SI una solicitud de registro público intenta indicar el rol `administrador`, ENTONCES EL SISTEMA ignorará el rol recibido y asignará `cliente`.
+- **RF-03:** SI se intenta crear una cuenta sin autorización administrativa o asignar el rol `administrador` por medio del alta de clientes, ENTONCES EL SISTEMA rechazará la solicitud no autorizada y garantizará que un alta autorizada tenga rol `cliente`.
 - **RF-04:** EL SISTEMA NO ofrecerá endpoints, formularios ni controles para **actualizar o eliminar usuarios**. Tampoco ofrecerá un listado o módulo de administración de usuarios. La verificación interna de credenciales no habilitará consultas arbitrarias a la colección.
 
 ### Autenticación y autorización (H2)
@@ -120,7 +120,7 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 - **RF-28:** EL SISTEMA almacenará datos en tres colecciones: `usuarios`, `proveedores` y `productos`, con los campos y relaciones definidos en esta especificación.
 - **RF-29:** SI se consulta, actualiza o elimina un proveedor o producto inexistente mediante una operación autorizada, ENTONCES EL SISTEMA responderá HTTP 404.
 - **RF-30:** EL SISTEMA exigirá JWT válido para consultar el catálogo y para todo el CRUD de proveedores y productos. Solo el administrador podrá crear, modificar o eliminar proveedores y productos; la consulta de proveedores será administrativa y la lectura de productos estará disponible para clientes y administradores autenticados.
-- **RF-31:** EL SISTEMA expondrá públicamente **solo el registro y el Login**. La aplicación comenzará en una pantalla con las opciones **Iniciar sesión** y **Crear cuenta**.
+- **RF-31:** EL SISTEMA expondrá públicamente **solo el Login** (además de comprobaciones técnicas no sensibles, si existen). No mostrará un botón de registro; el alta de clientes requerirá JWT de administrador.
 
 ## Modelo de datos y relaciones
 
@@ -129,7 +129,7 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 - `nombre`: String, obligatorio.
 - `correo`: String, obligatorio y único (normalizado a minúsculas).
 - `passwordHash`: String, obligatorio; no se guardará contraseña en texto plano.
-- `rol`: Enum (`cliente`, `administrador`), obligatorio; el registro público siempre crea `cliente`.
+- `rol`: Enum (`cliente`, `administrador`), obligatorio; el alta administrativa de clientes siempre asigna `cliente`.
 - `createdAt`: Date.
 
 **Operaciones permitidas:** creación de cuenta. El Login realiza búsqueda interna por correo para verificar credenciales. **No existen funciones públicas para listar, actualizar o eliminar usuarios.** La creación inicial del administrador se realiza por seed controlado.
@@ -188,7 +188,7 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 - **RNF-08 — Verificabilidad SDD (H1–H12):** Cada RF deberá contar con pruebas o evidencias de validación y conservar trazabilidad con historias, tareas y commits.
 
 ## Casos límite
-- Registro público intenta asignarse rol administrador → se fuerza `cliente` (RF-03).
+- Solicitud anónima de alta o intento de crear administrador desde el formulario de clientes → se rechaza; el alta autorizada asigna únicamente `cliente` (RF-03).
 - Correo de usuario duplicado o contraseña inválida → se rechaza registro (RF-02).
 - Intento de editar/eliminar usuarios, incluso el propio → no hay endpoints ni controles para hacerlo (RF-04).
 - Credenciales incorrectas, JWT vencido o rol sin permisos → rechazo con 401/403 según corresponda (RF-06, RF-08, RF-09).
@@ -203,14 +203,14 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 - Carrito de compras, pagos, pedidos, facturación, envíos y compras simuladas.
 - CRUD de usuarios: **no se permite actualizar, eliminar ni listar usuarios**; solo crear cuentas y verificar credenciales para iniciar sesión.
 - Edición de perfil, cambio de contraseña, recuperación por correo, bloqueo de cuentas y gestión de roles desde la interfaz.
-- Registro público de administradores.
+- Alta administrativa de cualquier usuario o administrador.
 - Catálogo público sin iniciar sesión.
 - CRUD de marcas, categorías, pedidos o cualquier cuarta colección.
 - Inventario por sucursales o manejo avanzado de variantes de talla y color.
 
 ## Criterios de finalización
 - Existen **exactamente tres colecciones** de dominio: `usuarios`, `proveedores` y `productos`.
-- La pantalla de entrada permite **Crear cuenta** e **Iniciar sesión**; la creación pública asigna únicamente rol `cliente`.
+- La pantalla de entrada permite únicamente **Iniciar sesión**; la creación de clientes está reservada a administradores autenticados y asigna rol `cliente`.
 - Se comprueba que **no es posible actualizar ni eliminar usuarios** desde la interfaz ni mediante endpoints de la API; tampoco existe módulo de listado de usuarios.
 - El Login emite un JWT válido y el backend verifica firma, expiración y permisos en cada ruta protegida.
 - El cliente autenticado puede ver, buscar y consultar detalles de tenis, sin modificar proveedores o productos.
@@ -225,11 +225,11 @@ Para seguir la estructura solicitada en clase, el frontend incluirá **`frontend
 
 ## Contrato de rutas y correspondencia con `plan.md`
 
-Este contrato forma parte de la especificación de interfaz de la versión 001 y coincide con la sección 5 del `plan.md`. En Express, `app.js` monta `routers/rutas.js` bajo `/api`; en `rutas.js` las rutas se declaran sin ese prefijo. Las dos únicas rutas públicas son registro y Login (RF-31). `decodeToken` valida JWT y `verificarAdministrador` restringe escrituras y consultas administrativas. Las rutas de React `/login`, `/registro`, `/catalogo`, `/catalogo/:id`, `/admin/proveedores`, `/admin/productos` son vistas del navegador y **no** endpoints API.
+Este contrato forma parte de la especificación de interfaz de la versión 001 y coincide con la sección 5 del `plan.md`. En Express, `app.js` monta `routers/rutas.js` bajo `/api`; en `rutas.js` las rutas se declaran sin ese prefijo. La única ruta pública de negocio es Login (RF-31). `decodeToken` valida JWT y `verificarAdministrador` restringe escrituras y consultas administrativas. Las rutas de React `/login`, `/catalogo`, `/catalogo/:id`, `/admin/proveedores`, `/admin/productos` son vistas del navegador y **no** endpoints API.
 
 | H | Método | Endpoint completo | Acceso | Requisitos verificables | Evidencia prevista |
 |---|---|---|---|---|---|
-| H1 | POST | `/api/usuarios/registro` | Pública | RF-01, RF-02, RF-03, RF-04, RF-31 | TC-01 a TC-04 |
+| H1 | POST | `/api/usuarios/registro` | JWT + administrador | RF-01, RF-02, RF-03, RF-04, RF-31 | TC-01 a TC-04 |
 | H2 | POST | `/api/login` | Pública | RF-05, RF-06, RF-31 | TC-05, TC-06 |
 | H3, H4, H10 | GET | `/api/productos/obtenerVarios?buscar=` | JWT | RF-10, RF-12, RF-13, RF-14, RF-23, RF-30 | TC-10, TC-12, TC-13, TC-14, TC-23 |
 | H3, H10 | GET | `/api/productos/obtenerUno/:id` | JWT | RF-11, RF-14, RF-23, RF-29, RF-30 | TC-11, TC-14, TC-23, TC-29 |
@@ -250,7 +250,7 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 
 | RF | Historia(s) | Componente o mecanismo de `plan.md` | Prueba / evidencia |
 |---|---|---|---|
-| RF-01 | H1 | Registro.jsx → usuarioControl → Usuario | TC-01 |
+| RF-01 | H1 | AltaClienteAdmin.jsx → usuarioControl → Usuario | TC-01 |
 | RF-02 | H1 | usuarioControl; validación y unicidad de correo | TC-02 |
 | RF-03 | H1 | usuarioControl; rol fijo cliente | TC-03 |
 | RF-04 | H1 | routers/rutas.js; ausencia de CRUD usuario | TC-04 |
@@ -280,7 +280,7 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 | RF-28 | H1–H12 | modelo/usuario.js, Proveedor.js, Producto.js; MongoDB | TC-28 |
 | RF-29 | H6–H8, H10–H12 | control y services; error HTTP 404 | TC-29 |
 | RF-30 | H2–H12 | decodeToken + verificarAdministrador en rutas | TC-30 |
-| RF-31 | H1, H2 | routers/rutas.js; solo registro y login públicos | TC-31 |
+| RF-31 | H1, H2 | routers/rutas.js; login público y alta de cliente protegida | TC-31 |
 
 **Trazabilidad de RNF:** RNF-01 → hash de credenciales (`usuarioControl`) y TC-01/TC-05; RNF-02 → firma y validación JWT (`decodeToken`) y TC-05/TC-08; RNF-03 → permisos (`verificarAdministrador`) y TC-09/TC-30; RNF-04 → medición P95 con los volúmenes del spec; RNF-05 → componentes React y respuestas de validación; RNF-06 → integridad referencial y TC-19/TC-22/TC-27; RNF-07 → ejecución React/Vite + Express/Mongoose sobre tres colecciones y `src/Models` en frontend; RNF-08 → matriz H–RF–RNF–TC y evidencias asociadas a tareas/commits.
 
@@ -290,3 +290,19 @@ El identificador de prueba `TC-NN` se reserva para evidencia automatizada o manu
 - **[DECISIÓN PROPUESTA]** Cada registro de producto tendrá una sola talla, evitando un esquema adicional de variantes.
 - **[DECISIÓN PROPUESTA]** Si un proveedor tiene productos asociados, su eliminación se bloqueará; no habrá eliminación en cascada.
 - **[DECISIÓN PROPUESTA]** Los usuarios ya registrados conservarán sus datos sin opción de modificación ni eliminación durante el MVP, incluso si solicitan cambios desde el frontend.
+
+
+## Organización del equipo y control de versiones (actualización 7 de diciembre de 2026)
+
+| Clave | Integrante | Área principal | Rama individual |
+|---|---|---|---|
+| A | Rogelio (líder) | Usuarios, productos, integración y pruebas | `rogelio` |
+| B | Ángel | Seguridad, proveedores y pruebas | `angel` |
+| C | Luz María | React/Vite, interfaz, caché y pruebas | `luz-maria` |
+| D | Andrew Morales | Alta de proveedores, pruebas, documentación y accesibilidad | Rama personal por confirmar con el equipo (no inventar nombre) |
+
+**Modelo Git:** `main` (rama estable equivalente a *master* del ejemplo docente) ← `develop` (integración y pruebas) ← ramas personales. Cada persona conserva una rama de trabajo; Pull Request a `develop`, revisión por otra persona y merge tras autorización. Tras probar la integración, Pull Request `develop` → `main` para liberar una versión. La creación de la rama `develop` y la protección de ramas se verifican en GitHub; documentar este flujo no significa que esté configurado automáticamente.
+
+**Plan Jira:** se conservan los sprints 01–04 (30 de noviembre–3 de diciembre) y las tareas verificadas T1–T6 y T16. Se redistribuyen 32 tareas pendientes en los sprints 05–12 (4–11 de diciembre): una por integrante y día, con responsables y evidencias reales. Se conservan H1–H12, RF-01–RF-31, RNF-01–RNF-08 y tres colecciones; se amplía la planificación de T28 a T39. Los sprints pasados no se deben declarar ejecutados si no hay pruebas de ello. Fuente de asignaciones: tablero Jira SNK.
+
+**Regla docente vigente:** las cuentas de cliente las crea un administrador autenticado; no hay registro público ni botón «Crear cuenta» en Login. Las pruebas TC-01 a TC-04 se interpretan como creación administrativa autorizada, validación y rechazo de intentos anónimos/elección de rol.
