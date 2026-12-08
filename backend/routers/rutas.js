@@ -26,8 +26,8 @@ router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno)
 // Rutas de proveedores (todo el CRUD requiere JWT + administrador)
 // ---------------------------------------------------------------------------
 router.post('/proveedores/alta', decodeToken, verificarAdministrador, proveedorControl.crear);
-// router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, proveedorControl.obtenerVarios);
-// router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, proveedorControl.obtenerUno);
+router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, proveedorControl.obtenerVarios);
+router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, proveedorControl.obtenerUno);
 // router.put('/proveedores/actualizar/:id', decodeToken, verificarAdministrador, proveedorControl.actualizar);
 // router.delete('/proveedores/baja/:id', decodeToken, verificarAdministrador, proveedorControl.eliminar);
 
