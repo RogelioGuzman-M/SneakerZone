@@ -4,7 +4,7 @@ const { decodeToken, verificarAdministrador } = require('../middleware/auth');
 
 // Cuando existan estos controladores en backend/control/, descomenta estas líneas:
 // const productoControl = require('../control/productoControl');
-// const proveedorControl = require('../control/proveedorControl');
+const proveedorControl = require('../control/proveedorControl');
 
 const router = express.Router();
 
@@ -26,7 +26,7 @@ router.post('/login', iniciarSesion);
 // ---------------------------------------------------------------------------
 // Rutas de proveedores (todo el CRUD requiere JWT + administrador)
 // ---------------------------------------------------------------------------
-// router.post('/proveedores/alta', decodeToken, verificarAdministrador, proveedorControl.crear);
+router.post('/proveedores/alta', decodeToken, verificarAdministrador, proveedorControl.crear);
 // router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, proveedorControl.obtenerVarios);
 // router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, proveedorControl.obtenerUno);
 // router.put('/proveedores/actualizar/:id', decodeToken, verificarAdministrador, proveedorControl.actualizar);
