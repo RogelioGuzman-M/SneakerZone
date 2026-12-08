@@ -97,7 +97,6 @@ const iniciarSesion = async (req, res, next) => {
   }
 };
 
-HEAD
 // T7: alta inicial del administrador.
 // Solo la usa el script crearAdmin.js con los datos del .env.
 // No tiene ruta en rutas.js, por eso no es un endpoint público.
