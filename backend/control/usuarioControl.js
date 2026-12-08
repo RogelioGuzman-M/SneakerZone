@@ -141,6 +141,3 @@ const crearAdministradorInicial = async ({ nombre, correo, password }) => {
 };
 
 module.exports = { registrarUsuario, iniciarSesion, crearAdministradorInicial };
-
-module.exports = { registrarUsuario, iniciarSesion };
-3aa2f01 (SNK-22 T7: alta inicial segura de administrador y documentacion)
