@@ -61,9 +61,47 @@ Ambas respuestas incluyen los campos del producto y `proveedorId` con `_id` y `n
 6. Prueba `/api/productos/obtenerUno/no-es-id` (400) y un ObjectId válido que no exista en tu base (404).
 7. Repite listado y detalle con un token de cliente y con uno de administrador: ambos deben funcionar. Selecciona No Auth y luego un token inventado: ambos deben recibir 401.
 
-El alta de productos pertenece a T13 y todavía no está habilitada. Para probar con datos reales antes de T13, puedes insertar un producto de prueba en la colección `productos` desde MongoDB Compass, usando un proveedor existente de T8. `proveedorId` debe ser de tipo ObjectId y referenciar su `_id`; un texto con el mismo valor no sustituye esa referencia. Campos obligatorios: `nombre`, `marca`, `modelo`, `talla` (texto), `precio` (número no negativo), `existencias` (entero no negativo) y `proveedorId`.
+El alta de productos de T13 permite crear los datos para estas consultas con `POST /api/productos/alta`, usando un proveedor existente de T8. La referencia se guarda como ObjectId en MongoDB.
 
 `npm test` ejecuta `test/productos.test.js`, que prueba el router, los controladores y la autorización sustituyendo las consultas MongoDB. Estas pruebas no abren puertos ni verifican una conexión MongoDB real. La verificación manual de datos y de `populate` sigue pendiente hasta realizar los pasos anteriores. La medición de rendimiento RNF-04 también requiere una ejecución con datos reales.
+
+## T13: crear producto con proveedor existente
+
+`POST /api/productos/alta` requiere un token de administrador. Responde 201 con `{ mensaje, producto }`; el identificador devuelto está en `producto._id` y puede consultarse inmediatamente con T12.
+
+En Postman selecciona Body → raw → JSON, configura Authorization → Bearer Token con el token de administrador y envía a `http://localhost:3000/api/productos/alta`:
+
+```json
+{
+  "nombre": "Air Runner",
+  "marca": "Nike",
+  "modelo": "2026",
+  "talla": "27",
+  "precio": 1500,
+  "existencias": 5,
+  "proveedorId": "REEMPLAZAR_POR_EL_ID_REAL_DEL_PROVEEDOR",
+  "descripcion": "Tenis para correr",
+  "imagen": ""
+}
+```
+
+Copia el identificador de un proveedor creado con T8 (`proveedor.id`) o consultado con T9. `proveedorId` es obligatorio. Nombre, marca, modelo y talla deben ser textos no vacíos. El precio debe ser un número finito no negativo; existencias, un entero no negativo representable con precisión. No envíes precio ni existencias entre comillas. Descripción e imagen son textos opcionales. El servidor ignora campos adicionales como `_id`, `activo` y `__v`.
+
+Pruebas manuales (TC-21, TC-22, TC-26, TC-27, TC-30):
+
+1. Con datos válidos y token admin: 201. Consulta el producto con T12 y comprueba proveedor, talla, precio y existencias en la respuesta y en MongoDB.
+2. Omite `proveedorId`, envía `"no-es-id"` o un ObjectId válido que no exista: 422, sin agregar producto.
+3. Omite cada campo obligatorio, envía talla vacía, precio -1, existencias -1 o 1.5: 422, sin agregar producto. El error incluye `error.detalles` con los campos afectados.
+4. Envía precio 0 y existencias 0: 201; estos valores son válidos.
+5. Envía el cuerpo válido con token cliente: 403. Sin token o con token inválido/vencido: 401. Ninguno debe crear documentos.
+
+### Integridad y coordinación con T11
+
+El alta requiere MongoDB Atlas o una réplica local con soporte de transacciones; una instancia local independiente no basta. La transacción comprueba que el proveedor exista mediante `findOneAndUpdate`, incrementa su versión interna `__v` y guarda el producto con la misma sesión. No cambia los datos comerciales ni `updatedAt` del proveedor. Si falla el alta, ambas escrituras se revierten. No hay un segundo intento sin transacción.
+
+La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 debe adoptar el mismo mecanismo de coordinación al cambiar el proveedor de un producto. T11 y T14 todavía no están habilitadas en estas rutas.
+
+`node --test test/productos-alta.test.js` verifica validación, autorización, uso de la misma sesión y manejo de fallos con MongoDB simulado, sin abrir puertos. No sustituye la comprobación real del commit/rollback ni la prueba concurrente de alta y borrado que deberá hacerse al integrar T11. La tarea no se marca como verificada en MongoDB hasta ejecutar esas comprobaciones.
 
 ## Pruebas
 
