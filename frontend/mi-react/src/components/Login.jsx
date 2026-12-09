@@ -99,7 +99,7 @@ const Login = () => {
               <p>Ingresa tus datos para acceder a tu cuenta.</p>
             </div>
 
-            <form className="login-form" onSubmit={iniciarSesion}>
+            <form className="login-form" onSubmit={iniciarSesion} autoComplete="off">
 
               <div className="mb-4">
                 <label htmlFor="correo" className="form-label">
@@ -116,7 +116,7 @@ const Login = () => {
                     placeholder="ejemplo@correo.com"
                     value={correo}
                     onChange={(e) => setCorreo(e.target.value)}
-                    autoComplete="username"
+                    autoComplete="off"
                     required
                   />
                 </div>
@@ -137,7 +137,7 @@ const Login = () => {
                     placeholder="Ingresa tu contraseña"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
+                    autoComplete="new-password"
                     required
                   />
 
