@@ -2,8 +2,7 @@ const express = require('express');
 const { registrarUsuario, iniciarSesion } = require('../control/usuarioControl');
 const { decodeToken, verificarAdministrador } = require('../middleware/auth');
 
-// Cuando existan estos controladores en backend/control/, descomenta estas líneas:
-// const productoControl = require('../control/productoControl');
+const productoControl = require('../control/productoControl');
 const proveedorControl = require('../control/proveedorControl');
 
 const router = express.Router();
@@ -17,8 +16,8 @@ router.post('/login', iniciarSesion);
 // ---------------------------------------------------------------------------
 // Rutas de productos (lectura: cualquier JWT válido; escritura: administrador)
 // ---------------------------------------------------------------------------
-// router.get('/productos/obtenerVarios', decodeToken, productoControl.obtenerVarios);
-// router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno);
+router.get('/productos/obtenerVarios', decodeToken, productoControl.obtenerVarios);
+router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno);
 // router.post('/productos/alta', decodeToken, verificarAdministrador, productoControl.crear);
 // router.put('/productos/actualizar/:id', decodeToken, verificarAdministrador, productoControl.actualizar);
 // router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, productoControl.eliminar);
