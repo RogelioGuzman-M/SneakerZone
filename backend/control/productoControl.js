@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Producto = require('../modelo/producto');
-require('../modelo/proveedor');
+const Proveedor = require('../modelo/proveedor');
 const { crearError } = require('../middleware/errores');
 
 // GET /api/productos/obtenerVarios?buscar=
@@ -56,4 +56,69 @@ const obtenerUno = async (req, res, next) => {
   }
 };
 
-module.exports = { obtenerVarios, obtenerUno };
+// POST /api/productos/alta (T13)
+const crear = async (req, res, next) => {
+  try {
+    const datos = req.body;
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      throw crearError(422, 'Envía los datos del producto.', 'DATOS_INVALIDOS');
+    }
+
+    const detalles = {};
+    for (const campo of ['nombre', 'marca', 'modelo', 'talla']) {
+      if (typeof datos[campo] !== 'string' || !datos[campo].trim()) {
+        detalles[campo] = 'Este campo es obligatorio y debe ser un texto no vacío.';
+      }
+    }
+    if (typeof datos.precio !== 'number' || !Number.isFinite(datos.precio) || datos.precio < 0) {
+      detalles.precio = 'El precio debe ser un número no negativo.';
+    }
+    if (!Number.isSafeInteger(datos.existencias) || datos.existencias < 0) {
+      detalles.existencias = 'Las existencias deben ser un entero no negativo dentro del rango seguro.';
+    }
+    if (typeof datos.proveedorId !== 'string' || !mongoose.isObjectIdOrHexString(datos.proveedorId)) {
+      detalles.proveedorId = 'Selecciona un proveedor con identificador válido.';
+    }
+    for (const campo of ['descripcion', 'imagen']) {
+      if (datos[campo] !== undefined && typeof datos[campo] !== 'string') {
+        detalles[campo] = 'Este campo debe ser un texto.';
+      }
+    }
+    if (Object.keys(detalles).length) {
+      throw crearError(422, 'Revisa los datos del producto.', 'DATOS_INVALIDOS', detalles);
+    }
+
+    const producto = await mongoose.connection.transaction(async (session) => {
+      // Escribir el proveedor fuerza un conflicto con su borrado concurrente.
+      // T11 debe comprobar asociaciones y eliminar dentro de una transacción.
+      const proveedor = await Proveedor.findOneAndUpdate(
+        { _id: datos.proveedorId },
+        { $inc: { __v: 1 } },
+        { session, new: true, timestamps: false }
+      );
+      if (!proveedor) {
+        throw crearError(422, 'El proveedor seleccionado no existe.', 'PROVEEDOR_NO_EXISTE', {
+          proveedorId: 'Selecciona un proveedor existente.'
+        });
+      }
+
+      // Lista explícita: el cliente no elige _id, activo ni campos internos.
+      const nuevoProducto = new Producto({
+        nombre: datos.nombre.trim(), marca: datos.marca.trim(),
+        modelo: datos.modelo.trim(), talla: datos.talla.trim(),
+        precio: datos.precio, existencias: datos.existencias,
+        proveedorId: datos.proveedorId,
+        descripcion: datos.descripcion === undefined ? '' : datos.descripcion.trim(),
+        imagen: datos.imagen === undefined ? '' : datos.imagen.trim()
+      });
+      await nuevoProducto.save({ session });
+      return nuevoProducto;
+    }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+
+    return res.status(201).json({ mensaje: 'Producto registrado correctamente.', producto });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+module.exports = { obtenerVarios, obtenerUno, crear };

@@ -24,7 +24,7 @@ router.post('/login', iniciarSesion);
 // ---------------------------------------------------------------------------
 router.get('/productos/obtenerVarios', decodeToken, productoControl.obtenerVarios);
 router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno);
-// router.post('/productos/alta', decodeToken, verificarAdministrador, productoControl.crear);
+router.post('/productos/alta', decodeToken, verificarAdministrador, productoControl.crear);
 // router.put('/productos/actualizar/:id', decodeToken, verificarAdministrador, productoControl.actualizar);
 // router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, productoControl.eliminar);
 
