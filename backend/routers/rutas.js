@@ -10,7 +10,13 @@ const router = express.Router();
 // ---------------------------------------------------------------------------
 // Rutas publicas de autenticacion (unicas sin decodeToken)
 // ---------------------------------------------------------------------------
-router.post('/usuarios/registro', registrarUsuario);
+// router.post('/usuarios/registro', registrarUsuario);
+router.post(
+  '/usuarios/registro',
+  decodeToken,
+  verificarAdministrador,
+  registrarUsuario
+);
 router.post('/login', iniciarSesion);
 
 // ---------------------------------------------------------------------------
