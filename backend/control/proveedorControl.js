@@ -192,8 +192,8 @@ const actualizar = async (req, res, next) => {
       }
     }
 
-    // Validar solo los campos enviados (actualización parcial).
-    if (Object.hasOwn(datos, 'nombreComercial')) {
+    // PUT exige los tres campos obligatorios, aunque solo cambie uno.
+    {
       const { nombreComercial } = datos;
       if (typeof nombreComercial !== 'string' || !nombreComercial.trim()) {
         detalles.nombreComercial = 'El nombre comercial es obligatorio.';
@@ -202,7 +202,7 @@ const actualizar = async (req, res, next) => {
       }
     }
 
-    if (Object.hasOwn(datos, 'correoContacto')) {
+    {
       const { correoContacto } = datos;
       if (typeof correoContacto !== 'string' || !FORMATO_CORREO.test(correoContacto.trim())) {
         detalles.correoContacto = 'Ingresa un correo electrónico válido.';
@@ -211,7 +211,7 @@ const actualizar = async (req, res, next) => {
       }
     }
 
-    if (Object.hasOwn(datos, 'telefono')) {
+    {
       const { telefono } = datos;
       if (typeof telefono !== 'string' || !telefono.trim()) {
         detalles.telefono = 'El teléfono es obligatorio.';

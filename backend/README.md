@@ -99,9 +99,27 @@ Pruebas manuales (TC-21, TC-22, TC-26, TC-27, TC-30):
 
 El alta requiere MongoDB Atlas o una réplica local con soporte de transacciones; una instancia local independiente no basta. La transacción comprueba que el proveedor exista mediante `findOneAndUpdate`, incrementa su versión interna `__v` y guarda el producto con la misma sesión. No cambia los datos comerciales ni `updatedAt` del proveedor. Si falla el alta, ambas escrituras se revierten. No hay un segundo intento sin transacción.
 
-La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 debe adoptar el mismo mecanismo de coordinación al cambiar el proveedor de un producto. T11 y T14 todavía no están habilitadas en estas rutas.
+La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 usa el mismo mecanismo al actualizar un producto. T11 todavía no está habilitada en estas rutas.
 
 `node --test test/productos-alta.test.js` verifica validación, autorización, uso de la misma sesión y manejo de fallos con MongoDB simulado, sin abrir puertos. No sustituye la comprobación real del commit/rollback ni la prueba concurrente de alta y borrado que deberá hacerse al integrar T11. La tarea no se marca como verificada en MongoDB hasta ejecutar esas comprobaciones.
+
+## T14: actualizar producto y reasignar proveedor
+
+`PUT /api/productos/actualizar/:id` requiere token de administrador. Envía el cuerpo completo con `nombre`, `marca`, `modelo`, `talla`, `precio`, `existencias` y `proveedorId`, con los mismos tipos y validaciones que T13. `descripcion` e `imagen` son opcionales: si se omiten quedan como texto vacío. `_id`, `activo` y otros campos internos enviados se ignoran.
+
+La respuesta correcta es 200 con `{ mensaje, producto }`. El producto conserva su `_id`. Puedes mantener el proveedor o enviar el identificador de otro existente. Se comprueban proveedor y producto y se guarda todo en una transacción; si falla, no se persisten cambios parciales. Requiere Atlas o una réplica local, igual que T13.
+
+Prueba manual en Postman:
+
+1. Inicia sesión como administrador y copia el token. Consulta un producto con T12 y conserva sus datos originales.
+2. Envía PUT a `http://localhost:3000/api/productos/actualizar/ID_DEL_PRODUCTO`, con Authorization → Bearer Token y Body → raw → JSON. Usa el cuerpo de T13, cambiando precio, existencias o nombre: espera 200 y comprueba el resultado con GET.
+3. Repite con el ID de otro proveedor existente: espera 200; el GET debe mostrar el nuevo proveedor y conservar el `_id` del producto.
+4. Usa proveedor inexistente o malformado, talla vacía, precio negativo, existencias fraccionarias, u omite un campo obligatorio: espera 422. Vuelve a consultar y comprueba que los valores anteriores siguen intactos.
+5. Con cuerpo válido, un ObjectId de producto inexistente devuelve 404; un ID malformado, 400. Con token cliente devuelve 403 y sin token, 401.
+
+Para actualizar proveedores, el PUT también exige `nombreComercial`, `correoContacto` y `telefono` completos. Enviar solo `direccion` devuelve 422; ningún campo de una solicitud rechazada debe guardarse. La dirección sigue siendo opcional y, si se omite, conserva su valor previo.
+
+`npm test` ejecuta `test/actualizacion.test.js`: verifica actualización, reasignación, rechazo sin persistencia, permisos y regresión del alta, con consultas y transacciones simuladas, sin abrir puertos. El commit/rollback y la concurrencia con T11 deben verificarse posteriormente contra MongoDB real.
 
 ## Pruebas
 
