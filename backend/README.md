@@ -99,9 +99,29 @@ Pruebas manuales (TC-21, TC-22, TC-26, TC-27, TC-30):
 
 El alta requiere MongoDB Atlas o una réplica local con soporte de transacciones; una instancia local independiente no basta. La transacción comprueba que el proveedor exista mediante `findOneAndUpdate`, incrementa su versión interna `__v` y guarda el producto con la misma sesión. No cambia los datos comerciales ni `updatedAt` del proveedor. Si falla el alta, ambas escrituras se revierten. No hay un segundo intento sin transacción.
 
-La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 usa el mismo mecanismo al actualizar un producto. T11 todavía no está habilitada en estas rutas.
+La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 usa el mismo mecanismo al actualizar un producto. T11 ya implementa este protocolo (ver sección T11).
 
 `node --test test/productos-alta.test.js` verifica validación, autorización, uso de la misma sesión y manejo de fallos con MongoDB simulado, sin abrir puertos. No sustituye la comprobación real del commit/rollback ni la prueba concurrente de alta y borrado que deberá hacerse al integrar T11. La tarea no se marca como verificada en MongoDB hasta ejecutar esas comprobaciones.
+
+## T11: eliminar proveedores sin productos asociados
+
+`DELETE /api/proveedores/baja/:id` requiere token de administrador. No lleva cuerpo.
+
+- Proveedor sin productos: 200 con `{ mensaje, proveedor }` (datos del proveedor eliminado).
+- Proveedor con uno o más productos: 409 `PROVEEDOR_CON_PRODUCTOS`, con `error.detalles.productosAsociados`; el mensaje indica que primero deben eliminarse o reasignarse esos productos. No se borra nada.
+- ObjectId válido inexistente: 404; ID malformado: 400. Token cliente: 403; sin token o token inválido/vencido: 401.
+
+La búsqueda del proveedor, el conteo de productos con `proveedorId = :id` y el `deleteOne` se ejecutan en **una misma transacción** (`mongoose.connection.transaction`, misma sesión, `readConcern: snapshot`, `writeConcern: majority`). Como T13 y T14 escriben el documento del proveedor dentro de su propia transacción, un alta de producto concurrente y esta baja generan un conflicto de escritura: MongoDB aborta una y mongoose la reintenta, de modo que nunca queda un producto huérfano (RF-27, RNF-06). No hay borrado en cascada. Igual que T13, requiere Atlas o una réplica local con transacciones.
+
+Prueba manual en Postman (TC-18, TC-19, TC-27, TC-29, TC-30):
+
+1. Inicia sesión como administrador y copia el token. Crea un proveedor con T8 sin productos.
+2. Envía DELETE a `http://localhost:3000/api/proveedores/baja/ID_DEL_PROVEEDOR` con Authorization → Bearer Token: espera 200. Consulta con T9 (`obtenerUno`): debe responder 404.
+3. Crea otro proveedor y un producto asociado con T13. Intenta eliminar el proveedor: espera 409 y comprueba con T9 que sigue existiendo y con T12 que el producto conserva su proveedor.
+4. Elimina el producto (cuando exista T15) o reasígnalo a otro proveedor con T14 y repite el DELETE: espera 200.
+5. Usa un ObjectId válido inexistente (404), `no-es-id` (400), un token cliente (403) y ningún token (401). En ningún caso debe borrarse un proveedor.
+
+La prueba concurrente real de alta de producto y baja de proveedor contra MongoDB queda pendiente para T24; la tarea no se marca como verificada en MongoDB hasta ejecutarla.
 
 ## T14: actualizar producto y reasignar proveedor
 
