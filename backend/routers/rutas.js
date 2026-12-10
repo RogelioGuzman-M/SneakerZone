@@ -35,6 +35,6 @@ router.post('/proveedores/alta', decodeToken, verificarAdministrador, proveedorC
 router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, proveedorControl.obtenerVarios);
 router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, proveedorControl.obtenerUno);
 router.put('/proveedores/actualizar/:id', decodeToken, verificarAdministrador, proveedorControl.actualizar);
-// router.delete('/proveedores/baja/:id', decodeToken, verificarAdministrador, proveedorControl.eliminar);
+router.delete('/proveedores/baja/:id', decodeToken, verificarAdministrador, proveedorControl.eliminar);
 
 module.exports = router;

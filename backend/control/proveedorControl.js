@@ -1,6 +1,7 @@
 
 const mongoose = require('mongoose');
 const Proveedor = require('../modelo/proveedor');
+const Producto = require('../modelo/producto');
 const { crearError } = require('../middleware/errores');
 
 // POST /api/proveedores/alta
@@ -261,9 +262,71 @@ const actualizar = async (req, res, next) => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// DELETE /api/proveedores/baja/:id (T11 · H8 · RF-18, RF-19, RF-27, RF-29, RF-30)
+// ---------------------------------------------------------------------------
+// La comprobación de productos asociados y el borrado se hacen en UNA misma
+// transacción y con la misma sesión. El alta (T13) y la actualización (T14) de
+// productos escriben el documento del proveedor dentro de su transacción, así
+// que un alta concurrente y esta baja chocan (WriteConflict): MongoDB aborta una
+// de las dos y mongoose reintenta la transacción. Así nunca queda un producto
+// huérfano (RNF-06). No hay borrado en cascada.
+const eliminar = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // Id con formato inválido: 400 sin consultar MongoDB.
+    if (!esIdValido(id)) {
+      throw crearError(400, 'El identificador enviado no tiene un formato válido.', 'ID_INVALIDO');
+    }
+
+    const eliminado = await mongoose.connection.transaction(async (session) => {
+      const proveedor = await Proveedor.findById(id)
+        .select(CAMPOS_PROVEEDOR)
+        .session(session)
+        .lean();
+
+      // RF-29: proveedor inexistente → 404
+      if (!proveedor) {
+        throw crearError(404, 'Proveedor no encontrado.', 'PROVEEDOR_NO_ENCONTRADO');
+      }
+
+      // RF-19 / RF-27: si tiene productos asociados se bloquea con 409.
+      const productosAsociados = await Producto.countDocuments({ proveedorId: id })
+        .session(session);
+
+      if (productosAsociados > 0) {
+        throw crearError(
+          409,
+          'No se puede eliminar el proveedor porque tiene productos asociados. ' +
+            'Primero elimina esos productos o reasígnalos a otro proveedor existente.',
+          'PROVEEDOR_CON_PRODUCTOS',
+          { productosAsociados }
+        );
+      }
+
+      // RF-18: proveedor libre → se elimina con la misma sesión.
+      const resultado = await Proveedor.deleteOne({ _id: id }, { session });
+      if (resultado.deletedCount !== 1) {
+        throw crearError(404, 'Proveedor no encontrado.', 'PROVEEDOR_NO_ENCONTRADO');
+      }
+
+      return proveedor;
+    }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+
+    return res.status(200).json({
+      mensaje: 'Proveedor eliminado correctamente.',
+      proveedor: formatearProveedor(eliminado)
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   crear,
   obtenerVarios,
   obtenerUno,
-  actualizar
+  actualizar,
+  eliminar
 };
