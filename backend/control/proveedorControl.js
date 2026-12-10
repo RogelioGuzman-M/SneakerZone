@@ -157,8 +157,113 @@ const obtenerUno = async (req, res, next) => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// PUT /api/proveedores/actualizar/:id (T10 · H7 · RF-17, RF-20, RF-29, RF-30)
+// ---------------------------------------------------------------------------
+// Solo se pueden modificar estos campos. El _id nunca cambia, así que los
+// productos que apuntan al proveedor (producto.proveedorId) siguen ligados.
+const CAMPOS_ACTUALIZABLES = ['nombreComercial', 'correoContacto', 'telefono', 'direccion'];
+const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const esIdValido = (id) =>
+  mongoose.Types.ObjectId.isValid(id) && String(new mongoose.Types.ObjectId(id)) === id;
+
+const actualizar = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // Id con formato inválido: 400 sin consultar MongoDB.
+    if (!esIdValido(id)) {
+      throw crearError(400, 'El identificador enviado no tiene un formato válido.', 'ID_INVALIDO');
+    }
+
+    const datos = req.body;
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      throw crearError(422, 'Envía los datos del proveedor.', 'DATOS_INVALIDOS');
+    }
+
+    const detalles = {};
+    const cambios = {};
+
+    // Rechazar campos que no se pueden modificar (_id, id, activo, fechas, etc.).
+    for (const campo of Object.keys(datos)) {
+      if (!CAMPOS_ACTUALIZABLES.includes(campo)) {
+        detalles[campo] = 'Este campo no se puede modificar.';
+      }
+    }
+
+    // Validar solo los campos enviados (actualización parcial).
+    if (Object.hasOwn(datos, 'nombreComercial')) {
+      const { nombreComercial } = datos;
+      if (typeof nombreComercial !== 'string' || !nombreComercial.trim()) {
+        detalles.nombreComercial = 'El nombre comercial es obligatorio.';
+      } else {
+        cambios.nombreComercial = nombreComercial.trim();
+      }
+    }
+
+    if (Object.hasOwn(datos, 'correoContacto')) {
+      const { correoContacto } = datos;
+      if (typeof correoContacto !== 'string' || !FORMATO_CORREO.test(correoContacto.trim())) {
+        detalles.correoContacto = 'Ingresa un correo electrónico válido.';
+      } else {
+        cambios.correoContacto = correoContacto.trim().toLowerCase();
+      }
+    }
+
+    if (Object.hasOwn(datos, 'telefono')) {
+      const { telefono } = datos;
+      if (typeof telefono !== 'string' || !telefono.trim()) {
+        detalles.telefono = 'El teléfono es obligatorio.';
+      } else {
+        cambios.telefono = telefono.trim();
+      }
+    }
+
+    if (Object.hasOwn(datos, 'direccion')) {
+      const { direccion } = datos;
+      if (typeof direccion !== 'string') {
+        detalles.direccion = 'La dirección debe ser un texto válido.';
+      } else {
+        cambios.direccion = direccion.trim();
+      }
+    }
+
+    // RF-20: si algo es inválido no se guarda nada (sin cambios parciales).
+    if (Object.keys(detalles).length > 0) {
+      throw crearError(422, 'Revisa los datos del proveedor.', 'DATOS_INVALIDOS', detalles);
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      throw crearError(422, 'Envía al menos un campo para actualizar.', 'DATOS_INVALIDOS');
+    }
+
+    // Una sola operación atómica: se aplican todos los cambios o ninguno.
+    const proveedor = await Proveedor.findOneAndUpdate(
+      { _id: id },
+      { $set: cambios },
+      { new: true, runValidators: true }
+    )
+      .select(CAMPOS_PROVEEDOR)
+      .lean();
+
+    // RF-29: proveedor inexistente → 404
+    if (!proveedor) {
+      throw crearError(404, 'Proveedor no encontrado.', 'PROVEEDOR_NO_ENCONTRADO');
+    }
+
+    return res.status(200).json({
+      mensaje: 'Proveedor actualizado correctamente.',
+      proveedor: formatearProveedor(proveedor)
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   crear,
   obtenerVarios,
-  obtenerUno
+  obtenerUno,
+  actualizar
 };
