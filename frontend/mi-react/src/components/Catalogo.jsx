@@ -1,10 +1,12 @@
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { obtenerProductos } from '../Models/productosModel';
 import { obtenerUsuario, cerrarSesion } from '../data/sesion';
 import './Catalogo.css';
 
 function Catalogo() {
+  const navigate = useNavigate();
   const [productos, setProductos] = useState([]);
   const [buscar, setBuscar] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -161,10 +163,17 @@ return (
                   </p>
 
                   {producto.descripcion && (
-                    <p className="catalogo-descripcion-producto">
-                      {producto.descripcion}
-                    </p>
-                  )}
+  <p className="catalogo-descripcion-producto">
+    {producto.descripcion}
+  </p>
+)}
+
+<button
+  className="catalogo-btn-detalle"
+  onClick={() => navigate(`/catalogo/${producto._id}`)}
+>
+  Ver detalle
+</button>
                 </div>
               </article>
             </div>

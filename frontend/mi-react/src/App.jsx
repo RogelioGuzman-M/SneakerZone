@@ -4,12 +4,12 @@ import {
   Routes,
   Route,
   Navigate,
-  useNavigate,
-  useParams
+  useNavigate
 } from 'react-router-dom';
 
 import Login from './components/Login';
 import Catalogo from './components/Catalogo';
+import DetalleProducto from './components/DetalleProducto';
 import RutaProtegida from './components/RutaProtegida';
 
 import {
@@ -17,33 +17,6 @@ import {
   obtenerUsuario,
   cerrarSesion
 } from './data/sesion';
-
-
-
-// Pantalla provisional del detalle de un producto
-function DetalleProducto() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-
-  return (
-    <div className="container py-5">
-      <button
-        className="btn btn-outline-secondary mb-3"
-        onClick={() => navigate('/catalogo')}
-      >
-        Volver al catálogo
-      </button>
-
-      <div className="card shadow p-4">
-        <h3>Detalle del producto</h3>
-        <p>Identificador del producto: {id}</p>
-        <p className="text-muted mb-0">
-          Aquí conectaremos la información del producto.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 // Pantalla provisional de administración
 function PanelAdministrador() {
