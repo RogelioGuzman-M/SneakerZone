@@ -1,0 +1,135 @@
+
+.detalle-contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.detalle-volver {
+  background: #222;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+.detalle-volver:hover {
+  background: #f36b21;
+}
+
+.detalle-tarjeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.10);
+}
+
+.detalle-imagen {
+  min-height: 350px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f4f4;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.detalle-imagen img {
+  width: 100%;
+  height: 350px;
+  object-fit: contain;
+}
+
+.detalle-sin-imagen {
+  color: #777;
+  font-size: 16px;
+}
+
+.detalle-informacion {
+  padding: 10px;
+}
+
+.detalle-marca {
+  color: #f36b21;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.detalle-informacion h1 {
+  font-size: 30px;
+  margin: 10px 0;
+  color: #222;
+}
+
+.detalle-informacion h2 {
+  font-size: 19px;
+  color: #666;
+  font-weight: normal;
+}
+
+.detalle-precio {
+  font-size: 28px;
+  font-weight: bold;
+  color: #f36b21;
+  margin: 25px 0;
+}
+
+.detalle-datos {
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  padding: 15px 0;
+  color: #444;
+}
+
+.detalle-datos p {
+  margin: 10px 0;
+}
+
+.detalle-descripcion {
+  margin-top: 20px;
+  color: #444;
+}
+
+.detalle-descripcion h3 {
+  color: #222;
+}
+
+.detalle-mensaje {
+  text-align: center;
+  padding: 40px;
+  color: #555;
+}
+
+.detalle-error {
+  padding: 20px;
+  background: #fff0ed;
+  color: #b42318;
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .detalle-tarjeta {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .detalle-imagen {
+    min-height: 250px;
+  }
+
+  .detalle-imagen img {
+    height: 250px;
+  }
+
+  .detalle-informacion h1 {
+    font-size: 25px;
+  }
+}

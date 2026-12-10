@@ -1,4 +1,6 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
+
 /* ===== SNEAKERZONE - URBAN LUXURY ===== */
 
 .catalogo-page {
@@ -20,7 +22,7 @@
   color: #ffffff;
   font-size: 1.9rem;
   font-weight: 900;
-  letter-spacing: -1.5px;
+  letter-spacing: 1px;
   margin: 0;
 }
 
@@ -59,14 +61,14 @@
 .catalogo-etiqueta {
   color: #82745f;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 4px;
 }
 
 .catalogo-titulo {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 900;
-  letter-spacing: -3px;
+  font-weight: 700;
+  letter-spacing: 1px;
   margin: 15px 0;
   text-transform: uppercase;
 }
@@ -168,7 +170,7 @@
 .catalogo-producto-nombre {
   color: #171717;
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 10px 0 18px;
 }
 
@@ -183,9 +185,9 @@
 
 .catalogo-precio {
   margin: 18px 0 0;
-  color: #171717;
-  font-size: 1.6rem;
-  font-weight: 900;
+  color: #f97316;
+  font-size: 1.9rem;
+  font-weight: 700;
 }
 
 .catalogo-descripcion-producto {
@@ -193,6 +195,25 @@
   font-size: 0.88rem;
   line-height: 1.6;
   margin-top: 12px;
+}
+
+/* BOTÓN PARA VER EL DETALLE */
+
+.catalogo-btn-detalle {
+  width: 100%;
+  margin-top: 15px;
+  padding: 11px;
+  background: #222;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.catalogo-btn-detalle:hover {
+  background: #f36b21;
 }
 
 /* MENSAJES */
@@ -203,6 +224,15 @@
   color: #82745f;
   text-align: center;
   border: 1px solid #e9e1d4;
+}
+
+/* TIPOGRAFÍA DEPORTIVA */
+
+.catalogo-logo,
+.catalogo-titulo,
+.catalogo-producto-nombre,
+.catalogo-precio {
+  font-family: 'Oswald', sans-serif;
 }
 
 /* RESPONSIVE */
@@ -223,33 +253,4 @@
   .catalogo-card-body {
     padding: 20px;
   }
-  /* TIPOGRAFÍA DEPORTIVA */
-
-.catalogo-logo,
-.catalogo-titulo,
-.catalogo-producto-nombre {
-  font-family: 'Oswald', sans-serif;
-  text-transform: uppercase;
-}
-
-.catalogo-logo {
-  letter-spacing: 1px;
-}
-
-.catalogo-titulo {
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.catalogo-precio {
-  font-family: 'Oswald', sans-serif;
-  color: #f97316;
-  font-size: 1.9rem;
-  font-weight: 700;
-}
-
-.catalogo-etiqueta {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-}
 }
