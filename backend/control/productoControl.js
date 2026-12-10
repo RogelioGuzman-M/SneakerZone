@@ -164,4 +164,25 @@ const actualizar = async (req, res, next) => {
   }
 };
 
-module.exports = { obtenerVarios, obtenerUno, crear, actualizar };
+// DELETE /api/productos/baja/:id (T15)
+const eliminar = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      throw crearError(400, 'El identificador del producto no es válido.', 'ID_INVALIDO');
+    }
+
+    // Una sola operación elimina el producto y devuelve el documento borrado.
+    // El proveedor y los demás productos conservan sus datos.
+    const producto = await Producto.findByIdAndDelete(id);
+    if (!producto) {
+      throw crearError(404, 'Producto no encontrado.', 'PRODUCTO_NO_ENCONTRADO');
+    }
+
+    return res.status(200).json({ mensaje: 'Producto eliminado correctamente.', producto });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+module.exports = { obtenerVarios, obtenerUno, crear, actualizar, eliminar };

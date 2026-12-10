@@ -141,6 +141,18 @@ Para actualizar proveedores, el PUT también exige `nombreComercial`, `correoCon
 
 `npm test` ejecuta `test/actualizacion.test.js`: verifica actualización, reasignación, rechazo sin persistencia, permisos y regresión del alta, con consultas y transacciones simuladas, sin abrir puertos. El commit/rollback y la concurrencia con T11 deben verificarse posteriormente contra MongoDB real.
 
+## T15: eliminar productos del catálogo
+
+`DELETE /api/productos/baja/:id` requiere token de administrador y no lleva cuerpo. Elimina físicamente solo el producto solicitado; no elimina ni modifica su proveedor ni otros productos. Responde 200 con `{ mensaje, producto }`. El producto borrado deja de aparecer en las consultas de catálogo e inventario de T12; su detalle devuelve 404. El frontend debe invalidar su caché tras un borrado exitoso, como establece el contrato de `Models`.
+
+Prueba manual en Postman (TC-25, TC-29, TC-30):
+
+1. Inicia sesión como administrador y crea un producto de prueba con T13. Conserva su `_id` y `proveedorId`.
+2. Envía DELETE a `http://localhost:3000/api/productos/baja/ID_DEL_PRODUCTO`, con Authorization → Bearer Token y Body → none. Espera 200 y el mensaje `Producto eliminado correctamente.`
+3. Consulta el catálogo y busca el producto: ya no debe aparecer. Consulta su detalle con T12: debe responder 404. Comprueba con T9 que el proveedor sigue existiendo y que otros productos no cambiaron.
+4. Repite DELETE con el mismo ID: debe responder 404. Un ID malformado devuelve 400.
+5. Usa otro producto de prueba para intentar borrar con token de cliente: 403. Sin token o con token inválido/vencido: 401. Después de cada rechazo, consulta ese producto con un token válido y comprueba que sigue existiendo.
+
 ## Pruebas
 
 `npm test` ejecuta las pruebas locales HTTP y de modelos en `test/autenticacion.test.js`, sustituyendo las consultas MongoDB. La integración real se activa en PowerShell con:
