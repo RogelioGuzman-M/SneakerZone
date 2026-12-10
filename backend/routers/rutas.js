@@ -26,7 +26,7 @@ router.get('/productos/obtenerVarios', decodeToken, productoControl.obtenerVario
 router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno);
 router.post('/productos/alta', decodeToken, verificarAdministrador, productoControl.crear);
 router.put('/productos/actualizar/:id', decodeToken, verificarAdministrador, productoControl.actualizar);
-// router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, productoControl.eliminar);
+router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, productoControl.eliminar);
 
 // ---------------------------------------------------------------------------
 // Rutas de proveedores (todo el CRUD requiere JWT + administrador)
