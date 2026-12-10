@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 
 import Login from './components/Login';
+import Catalogo from './components/Catalogo';
 import RutaProtegida from './components/RutaProtegida';
 
 import {
@@ -17,48 +18,7 @@ import {
   cerrarSesion
 } from './data/sesion';
 
-// Pantalla provisional del catálogo
-function Catalogo() {
-  const navigate = useNavigate();
-  const usuario = obtenerUsuario();
 
-  const salir = () => {
-    cerrarSesion();
-    navigate('/login', { replace: true });
-  };
-
-  return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold">SneakerZone</h2>
-
-        <button className="btn btn-outline-danger" onClick={salir}>
-          Cerrar sesión
-        </button>
-      </div>
-
-      <div className="card shadow p-4">
-        <h3>Bienvenido a SneakerZone</h3>
-
-        <p className="mb-1">
-          Has iniciado sesión correctamente.
-        </p>
-
-        <p>
-          Usuario: <strong>{usuario?.nombre}</strong>
-        </p>
-
-        <p>
-          Rol: <strong>{usuario?.rol}</strong>
-        </p>
-
-        <p className="text-muted mb-0">
-          Aquí conectaremos el catálogo de productos.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 // Pantalla provisional del detalle de un producto
 function DetalleProducto() {

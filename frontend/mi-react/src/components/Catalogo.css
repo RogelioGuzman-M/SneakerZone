@@ -1,0 +1,255 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
+/* ===== SNEAKERZONE - URBAN LUXURY ===== */
+
+.catalogo-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  color: #171717;
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* ENCABEZADO */
+
+.catalogo-header {
+  background: #171717;
+  padding: 22px 0;
+  color: #ffffff;
+}
+
+.catalogo-logo {
+  color: #ffffff;
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  margin: 0;
+}
+
+.catalogo-logo span {
+  color: #c5b8a5;
+}
+
+.catalogo-bienvenida {
+  color: #c5b8a5;
+  margin: 5px 0 0;
+  font-size: 0.85rem;
+}
+
+.catalogo-btn-salir {
+  background: transparent;
+  border: 1px solid #c5b8a5;
+  border-radius: 3px;
+  padding: 10px 20px;
+  color: #ffffff;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.catalogo-btn-salir:hover {
+  background: #c5b8a5;
+  color: #171717;
+}
+
+/* PRESENTACIÓN */
+
+.catalogo-presentacion {
+  padding: 75px 0 35px;
+}
+
+.catalogo-etiqueta {
+  color: #82745f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.catalogo-titulo {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -3px;
+  margin: 15px 0;
+  text-transform: uppercase;
+}
+
+.catalogo-descripcion {
+  color: #82745f;
+  font-size: 1rem;
+}
+
+/* BUSCADOR */
+
+.catalogo-buscador {
+  max-width: 750px;
+  margin-bottom: 55px;
+}
+
+.catalogo-buscador .form-control {
+  min-height: 54px;
+  background: #ffffff;
+  border: 1px solid #d9d0c3;
+  border-radius: 3px 0 0 3px;
+  padding: 12px 18px;
+}
+
+.catalogo-buscador .form-control:focus {
+  border-color: #82745f;
+  box-shadow: 0 0 0 3px rgba(130, 116, 95, 0.12);
+}
+
+.catalogo-buscador .btn {
+  min-width: 120px;
+  background: #171717;
+  color: #ffffff;
+  border: 1px solid #171717;
+  border-radius: 0 3px 3px 0;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.catalogo-buscador .btn:hover {
+  background: #82745f;
+  border-color: #82745f;
+}
+
+/* TARJETAS */
+
+.catalogo-card {
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: none;
+  border-radius: 3px;
+  box-shadow: 0 5px 20px rgba(23, 23, 23, 0.06);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.catalogo-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(23, 23, 23, 0.12);
+}
+
+.catalogo-imagen-contenedor {
+  height: 270px;
+  padding: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e9e1d4;
+}
+
+.catalogo-imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.3s;
+}
+
+.catalogo-card:hover .catalogo-imagen {
+  transform: scale(1.05);
+}
+
+.catalogo-sin-imagen {
+  color: #82745f;
+  font-size: 0.9rem;
+}
+
+.catalogo-card-body {
+  padding: 25px;
+}
+
+.catalogo-marca {
+  color: #82745f;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.catalogo-producto-nombre {
+  color: #171717;
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 10px 0 18px;
+}
+
+.catalogo-detalle {
+  display: inline-block;
+  margin: 0 7px 8px 0;
+  padding: 7px 11px;
+  background: #f7f4ee;
+  color: #82745f;
+  font-size: 0.78rem;
+}
+
+.catalogo-precio {
+  margin: 18px 0 0;
+  color: #171717;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.catalogo-descripcion-producto {
+  color: #82745f;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+/* MENSAJES */
+
+.catalogo-mensaje {
+  padding: 40px 20px;
+  background: #ffffff;
+  color: #82745f;
+  text-align: center;
+  border: 1px solid #e9e1d4;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+  .catalogo-presentacion {
+    padding-top: 45px;
+  }
+
+  .catalogo-titulo {
+    letter-spacing: -1.5px;
+  }
+
+  .catalogo-imagen-contenedor {
+    height: 230px;
+  }
+
+  .catalogo-card-body {
+    padding: 20px;
+  }
+  /* TIPOGRAFÍA DEPORTIVA */
+
+.catalogo-logo,
+.catalogo-titulo,
+.catalogo-producto-nombre {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+}
+
+.catalogo-logo {
+  letter-spacing: 1px;
+}
+
+.catalogo-titulo {
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.catalogo-precio {
+  font-family: 'Oswald', sans-serif;
+  color: #f97316;
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.catalogo-etiqueta {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+}
+}
