@@ -426,6 +426,11 @@ Las casillas conservan el cierre formal histórico: no se marcan todas como term
   - **Depende de:** T12–T15.
   - **Trabajo:** Revisar defectos reportados de la API de productos y corregirlos con pruebas.
   - **Hecho cuando:** hay pruebas o entregables reproducibles, resultados documentados y enlaces a commits/PR en Jira. No declarar finalizada sin evidencia.
+  - **Evidencia local — 11/12/2026:** `backend/test/productos.integracion.test.js` ejecutada contra Atlas mediante HTTP y MongoDB reales en una base temporal `snk_t34_*`: **13 pruebas aprobadas, 0 fallidas, 0 omitidas** (12 casos y su contenedor). `npm test`: **32 aprobadas, 0 fallidas, 2 omitidas**; T32/T34 se omiten por defecto y se activan expresamente.
+  - **Revisión de defectos:** SNK-49 consultada el 11/12/2026, sin comentarios ni defectos específicos enumerados. Se reprodujeron T12–T15 sin detectar fallos funcionales en los casos ejecutados. Se sustituyó la opción obsoleta `new: true` por `returnDocument: 'after'` en las dos consultas de proveedor de `productoControl.js`, manteniendo el comportamiento.
+  - **Cobertura:** TC-21–TC-27, TC-29–TC-30; alta, consulta, reasignación, baja, validación sin persistencia, errores 400/401/403/404/422, rollback real de alta/edición con fallo controlado después de `save`, alta concurrente con baja de proveedor y doble baja simultánea. Las dos carreras de proveedor son casos reproducibles, no una prueba de carga ni una demostración exhaustiva de todas las planificaciones posibles.
+  - **Reproducción:** `RUN_PRODUCTOS_TESTS=1` y `npm run test:productos` desde backend; procedimiento en `backend/README.md`. Solo se crean y eliminan fixtures en una base temporal independiente, cuyo nombre se comprueba antes del borrado.
+  - **Cierre formal pendiente:** el responsable agrega commit/PR y resultados en [SNK-49](https://miniroyerguzman.atlassian.net/browse/SNK-49). No se cambia la casilla ni el estado de Jira durante esta implementación; no se realiza commit ni push.
 
 <a id="t35"></a>
 

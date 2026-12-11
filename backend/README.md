@@ -159,6 +159,42 @@ La suite `test/catalogo.integracion.test.js` ejecuta login, consultas HTTP, JWT,
 
 La trazabilidad y los resultados conocidos se registran en [tasks.md](../specs/001-sneakerzone-mvp/tasks.md); las evidencias visuales y sus pasos pueden conservarse en Jira SNK-47.
 
+## T34: integración de endpoints de productos
+
+La suite `test/productos.integracion.test.js` comprueba T12–T15 mediante login, JWT, HTTP y MongoDB reales en Atlas o una réplica local. Se activa expresamente; no necesita que arranques el servidor habitual ni utiliza los datos de la aplicación.
+
+```powershell
+$env:RUN_PRODUCTOS_TESTS = '1'
+try {
+    npm run test:productos
+} finally {
+    Remove-Item Env:RUN_PRODUCTOS_TESTS
+}
+```
+
+Prioriza `MONGODB_TEST_URI`; en su ausencia usa la conexión del backend con una base nueva `snk_t34_<tiempo>_<aleatorio>`. Genera sus propias cuentas y proveedores, cierra su servidor HTTP y comprueba el nombre antes de eliminar la base temporal. Requiere permisos para crear índices/documentos y eliminar esa base. Si se interrumpe forzosamente, podría ser necesario revisar la limpieza de la base temporal. Nunca publiques URI, tokens ni contraseñas.
+
+Resultado del 11/12/2026: **13 pruebas aprobadas, 0 fallidas y 0 omitidas**. Regresión local con `npm test`: **32 aprobadas, 0 fallidas y 2 omitidas** (las integraciones T32 y T34 no se activan por defecto).
+
+| Referencia | Verificación ejecutada |
+|---|---|
+| TC-21, TC-23 | Alta con proveedor real, normalización, inventario y detalle para cliente/admin |
+| TC-22, TC-26 | Obligatorios, tipos y valores inválidos rechazados sin alterar registros; precio y stock cero válidos |
+| TC-24, TC-27 | Actualización y reasignación a proveedor existente; rechazo de proveedor inexistente; conservación de identidad |
+| TC-25, TC-29 | Baja, ausencia posterior en catálogo/detalle, proveedor y otros productos intactos, 404 y 400 |
+| TC-30 | Cliente recibe 403 y tokens ausentes/incorrectos/vencidos reciben 401, sin escrituras |
+| TC-27 | Reversión real de producto y versión del proveedor ante fallo controlado después de una escritura MongoDB |
+| TC-27 | Dos escenarios de alta y baja de proveedor simultáneas sin referencias huérfanas |
+| TC-25, TC-29 | Dos DELETE simultáneos del mismo producto: un 200 y un 404 |
+
+Los casos de rollback inyectan un error **después del `save` real**, para comprobar que Atlas revierte la transacción. No sustituyen la conexión ni las escrituras MongoDB. La suite no modifica frontend ni demuestra rendimiento bajo carga.
+
+Se corrigió la opción obsoleta de Mongoose en T13/T14 a `returnDocument: 'after'`. Los endpoints conservaron su contrato. La primera ejecución también corrigió una expectativa de la propia suite: un cuerpo JSON `null` recibe 400 `JSON_INVALIDO` desde Express, mientras un objeto incompleto recibe 422 `DATOS_INVALIDOS`.
+
+Para comprobar manualmente la integración con la interfaz de T22, inicia ambas aplicaciones y usa un producto de prueba: créalo, consulta catálogo/detalle, edita precio/stock y reasigna proveedor, verifica el cambio por GET y elimínalo. Los casos negativos y de permisos de T13–T15 se conservan en las secciones anteriores. Las cuentas de la suite automática se eliminan al terminar; no se usan para estas pruebas manuales.
+
+El responsable adjunta la salida de los comandos y enlaza su commit/PR en Jira SNK-49. La evidencia y los pendientes de cierre están en [tasks.md](../specs/001-sneakerzone-mvp/tasks.md#t34).
+
 ## Pruebas
 
 Archivos existentes:
@@ -166,6 +202,7 @@ Archivos existentes:
 - [proveedorControl.test.js](test/proveedorControl.test.js): validaciones de proveedores y alta de productos, con persistencia simulada.
 - [permisos.test.js](test/permisos.test.js): autenticación y permisos sobre rutas HTTP, con consultas sustituidas.
 - [catalogo.integracion.test.js](test/catalogo.integracion.test.js): T32 con HTTP y MongoDB reales, habilitada expresamente.
+- [productos.integracion.test.js](test/productos.integracion.test.js): T34 con CRUD, rollback y concurrencia reales, habilitada expresamente.
 
 Desde backend:
 

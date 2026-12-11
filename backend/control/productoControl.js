@@ -106,7 +106,7 @@ const crear = async (req, res, next) => {
       const proveedor = await Proveedor.findOneAndUpdate(
         { _id: datos.proveedorId },
         { $inc: { __v: 1 } },
-        { session, new: true, timestamps: false }
+        { session, returnDocument: 'after', timestamps: false }
       );
       if (!proveedor) {
         throw crearError(422, 'El proveedor seleccionado no existe.', 'PROVEEDOR_NO_EXISTE', {
@@ -145,7 +145,7 @@ const actualizar = async (req, res, next) => {
       const proveedor = await Proveedor.findOneAndUpdate(
         { _id: datos.proveedorId },
         { $inc: { __v: 1 } },
-        { session, new: true, timestamps: false }
+        { session, returnDocument: 'after', timestamps: false }
       );
       if (!proveedor) {
         throw crearError(422, 'El proveedor seleccionado no existe.', 'PROVEEDOR_NO_EXISTE', {
