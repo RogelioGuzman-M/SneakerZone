@@ -11,6 +11,7 @@ import Login from './components/Login';
 import Catalogo from './components/Catalogo';
 import DetalleProducto from './components/DetalleProducto';
 import RutaProtegida from './components/RutaProtegida';
+import AdminProveedores from './components/AdminProveedores';
 
 import {
   haySesion,
@@ -18,7 +19,7 @@ import {
   cerrarSesion
 } from './data/sesion';
 
-// Pantalla provisional de administración
+// Pantalla provisional para la administración de productos
 function PanelAdministrador() {
   const navigate = useNavigate();
   const usuario = obtenerUsuario();
@@ -50,7 +51,7 @@ function PanelAdministrador() {
         </p>
 
         <p className="text-muted mb-0">
-          Aquí conectaremos la administración de proveedores y productos.
+          Aquí conectaremos la administración de productos.
         </p>
       </div>
     </div>
@@ -112,7 +113,7 @@ function App() {
           path="/admin/proveedores"
           element={
             <RutaProtegida rol="administrador">
-              <PanelAdministrador />
+              <AdminProveedores />
             </RutaProtegida>
           }
         />
