@@ -153,6 +153,12 @@ Prueba manual en Postman (TC-25, TC-29, TC-30):
 4. Repite DELETE con el mismo ID: debe responder 404. Un ID malformado devuelve 400.
 5. Usa otro producto de prueba para intentar borrar con token de cliente: 403. Sin token o con token inválido/vencido: 401. Después de cada rechazo, consulta ese producto con un token válido y comprueba que sigue existiendo.
 
+## T32: integración de catálogo y búsqueda
+
+La suite `test/catalogo.integracion.test.js` ejecuta login, consultas HTTP, JWT, búsquedas, detalle con proveedor, estados vacíos e inventario API contra una base MongoDB temporal separada. Se activa expresamente con `RUN_CATALOGO_TESTS=1` y `npm run test:catalogo`. No accede a datos de la aplicación; crea y elimina exclusivamente su propia base temporal. Sin esa variable la prueba queda omitida.
+
+Los requisitos, comandos PowerShell, casos visuales pendientes y resultados reales están en [T32 — pruebas de catálogo](../specs/001-sneakerzone-mvp/t32-pruebas-catalogo.md).
+
 ## Pruebas
 
 `npm test` ejecuta las pruebas locales HTTP y de modelos en `test/autenticacion.test.js`, sustituyendo las consultas MongoDB. La integración real se activa en PowerShell con:

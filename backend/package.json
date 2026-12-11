@@ -5,6 +5,7 @@
     "main": "app.js",
     "scripts": {
         "test": "node --test",
+        "test:catalogo": "node --test test/catalogo.integracion.test.js",
         "dev": "node --watch app.js",
         "start": "node app.js",
         "crear-admin": "node crearAdmin.js"
