@@ -3,8 +3,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate,
-  useNavigate
+  Navigate
 } from 'react-router-dom';
 
 import Login from './components/Login';
@@ -12,50 +11,29 @@ import Catalogo from './components/Catalogo';
 import DetalleProducto from './components/DetalleProducto';
 import RutaProtegida from './components/RutaProtegida';
 import AdminProveedores from './components/AdminProveedores';
+import AdminProductos from './components/AdminProductos';
 
 import {
   haySesion,
-  obtenerUsuario,
-  cerrarSesion
+  obtenerUsuario
 } from './data/sesion';
 
-// Pantalla provisional para la administración de productos
-function PanelAdministrador() {
-  const navigate = useNavigate();
-  const usuario = obtenerUsuario();
+// Controlar el acceso a la pantalla de inicio de sesión
+function RutaLogin() {
+  if (haySesion()) {
+    return (
+      <Navigate
+        to={
+          obtenerUsuario()?.rol === 'administrador'
+            ? '/admin/proveedores'
+            : '/catalogo'
+        }
+        replace
+      />
+    );
+  }
 
-  const salir = () => {
-    cerrarSesion();
-    navigate('/login', { replace: true });
-  };
-
-  return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold">SneakerZone | Administración</h2>
-
-        <button className="btn btn-outline-danger" onClick={salir}>
-          Cerrar sesión
-        </button>
-      </div>
-
-      <div className="card shadow p-4">
-        <h3>Bienvenido, administrador</h3>
-
-        <p>
-          Usuario: <strong>{usuario?.nombre}</strong>
-        </p>
-
-        <p>
-          Rol: <strong>{usuario?.rol}</strong>
-        </p>
-
-        <p className="text-muted mb-0">
-          Aquí conectaremos la administración de productos.
-        </p>
-      </div>
-    </div>
-  );
+  return <Login />;
 }
 
 // Rutas principales de SneakerZone
@@ -73,20 +51,7 @@ function App() {
         {/* Ruta pública: únicamente Login */}
         <Route
           path="/login"
-          element={
-            haySesion()
-              ? (
-                <Navigate
-                  to={
-                    obtenerUsuario()?.rol === 'administrador'
-                      ? '/admin/proveedores'
-                      : '/catalogo'
-                  }
-                  replace
-                />
-              )
-              : <Login />
-          }
+          element={<RutaLogin />}
         />
 
         {/* Rutas para clientes autenticados */}
@@ -122,7 +87,7 @@ function App() {
           path="/admin/productos"
           element={
             <RutaProtegida rol="administrador">
-              <PanelAdministrador />
+              <AdminProductos />
             </RutaProtegida>
           }
         />

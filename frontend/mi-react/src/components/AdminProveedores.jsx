@@ -185,12 +185,22 @@ function AdminProveedores() {
 
         {/* PRESENTACIÓN */}
         <section className="admin-presentacion">
-          <span className="admin-etiqueta">GESTIÓN DEL NEGOCIO</span>
-          <h2>Administración de proveedores</h2>
-          <p>
-            Registra, consulta, actualiza y administra tus proveedores.
-          </p>
-        </section>
+  <span className="admin-etiqueta">GESTIÓN DEL NEGOCIO</span>
+
+  <h2>Administración de proveedores</h2>
+
+  <p>
+    Registra, consulta, actualiza y administra tus proveedores.
+  </p>
+
+  <button
+    type="button"
+    className="admin-btn-secundario"
+    onClick={() => navigate('/admin/productos')}
+  >
+    Ir a productos
+  </button>
+</section>
 
         {/* MENSAJES */}
         {error && (

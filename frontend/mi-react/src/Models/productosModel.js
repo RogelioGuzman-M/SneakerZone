@@ -15,7 +15,6 @@ const obtenerDeCache = (clave) => {
     return null;
   }
 
-  // Comprobar si los datos ya expiraron
   if (Date.now() - registro.fecha >= TIEMPO_CACHE) {
     cacheProductos.delete(clave);
     return null;
@@ -32,7 +31,7 @@ const guardarEnCache = (clave, datos) => {
   });
 };
 
-// Obtener todos los productos del catálogo
+// Obtener productos del catálogo o administración
 const obtenerProductos = async (buscar = '') => {
   const texto = buscar.trim();
   const clave = `productos:${texto.toLowerCase()}`;
@@ -65,7 +64,6 @@ const obtenerProductoPorId = async (id) => {
   }
 
   const clave = `producto:${id}`;
-
   const almacenado = obtenerDeCache(clave);
 
   if (almacenado !== null) {
@@ -85,6 +83,47 @@ const obtenerProductoPorId = async (id) => {
   return respuesta.producto;
 };
 
+// Registrar un producto
+const crearProducto = async (producto) => {
+  const respuesta = await apiRequest('/productos/alta', {
+    method: 'POST',
+    body: JSON.stringify(producto)
+  });
+
+  limpiarCacheProductos();
+
+  return respuesta;
+};
+
+// Actualizar un producto
+const actualizarProducto = async (id, producto) => {
+  const respuesta = await apiRequest(
+    `/productos/actualizar/${encodeURIComponent(id)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(producto)
+    }
+  );
+
+  limpiarCacheProductos();
+
+  return respuesta;
+};
+
+// Eliminar un producto
+const eliminarProducto = async (id) => {
+  const respuesta = await apiRequest(
+    `/productos/baja/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE'
+    }
+  );
+
+  limpiarCacheProductos();
+
+  return respuesta;
+};
+
 // Limpiar la caché de productos
 const limpiarCacheProductos = () => {
   cacheProductos.clear();
@@ -93,5 +132,8 @@ const limpiarCacheProductos = () => {
 export {
   obtenerProductos,
   obtenerProductoPorId,
+  crearProducto,
+  actualizarProducto,
+  eliminarProducto,
   limpiarCacheProductos
 };
