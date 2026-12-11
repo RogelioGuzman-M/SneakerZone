@@ -1,0 +1,15 @@
+PRUEBAS REALIZADAS – TAREA 23
+
+TC-01. Registro correcto de clientes: Correcto. TC-02. Validación de
+datos del registro: Correcto. TC-03. Rechazo de registros duplicados o
+inválidos: Correcto. TC-04. Restricción del registro de administradores:
+Correcto. TC-05. Inicio de sesión y generación del token JWT: Correcto.
+TC-06. Cierre de sesión: Correcto. TC-07. Rechazo de tokens inválidos:
+Correcto. TC-08. Rechazo de tokens vencidos: Correcto. TC-09. Validación
+de permisos según el rol: Correcto. TC-14. Protección de rutas mediante
+decodeToken: Correcto. TC-30. Protección de rutas administrativas:
+Correcto. TC-31. Acceso público y protección de rutas de registro:
+Correcto.
+
+RESULTADO: Todas las pruebas se realizaron satisfactoriamente. El
+sistema presentó el comportamiento esperado.
