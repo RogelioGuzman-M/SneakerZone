@@ -1,0 +1,12 @@
+PRUEBAS REALIZADAS – SNK-39 / T24
+
+Se ejecutó `npm test` en backend: 32 pruebas aprobadas, 0 fallidas.
+Pasaron las validaciones de datos de proveedor, el alta de proveedor y las
+pruebas de referencias de proveedor al crear productos. También pasaron las
+comprobaciones de permisos por ruta (cliente y administrador).
+
+ALCANCE: las pruebas disponibles simulan parte de las operaciones y no
+verifican CRUD completo ni persistencia en MongoDB real. Quedan pendientes
+los casos 404/409 y la concurrencia entre alta de producto y baja de
+proveedor contra una base con soporte de transacciones. Por ello, estos
+resultados no confirman todavía el funcionamiento total de T24.
