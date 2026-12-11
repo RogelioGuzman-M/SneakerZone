@@ -1,0 +1,363 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap');
+
+/* ===== PANEL ADMINISTRATIVO ===== */
+
+.admin-proveedores-page {
+  min-height: 100vh;
+  background: #eeeeee;
+  color: #171717;
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* ENCABEZADO */
+
+.admin-header {
+  padding: 22px 0;
+  background: #111111;
+  color: #ffffff;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.admin-logo {
+  margin: 0;
+  color: #ffffff;
+  font-family: 'Oswald', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.admin-logo span {
+  color: #ff7900;
+}
+
+.admin-bienvenida {
+  margin: 5px 0 0;
+  color: #bbbbbb;
+  font-size: 0.85rem;
+}
+
+.admin-btn-salir {
+  padding: 10px 20px;
+  border: 1px solid #ff7900;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.admin-btn-salir:hover {
+  background: #ff7900;
+  color: #ffffff;
+}
+
+/* CONTENIDO */
+
+.admin-contenido {
+  padding-top: 55px;
+  padding-bottom: 65px;
+}
+
+.admin-presentacion {
+  margin-bottom: 35px;
+}
+
+.admin-etiqueta {
+  color: #ff7900;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.admin-presentacion h2 {
+  margin: 12px 0;
+  color: #111111;
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-presentacion p {
+  color: #777777;
+  font-size: 0.95rem;
+}
+
+/* TARJETAS */
+
+.admin-card {
+  padding: 35px;
+  border: 1px solid #e4e4e4;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
+}
+
+.admin-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.admin-card-heading h3 {
+  margin: 8px 0 0;
+  color: #171717;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+/* FORMULARIO */
+
+.admin-card .form-label {
+  margin-bottom: 9px;
+  color: #252525;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.admin-card .form-control {
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.88rem;
+}
+
+.admin-card .form-control:focus {
+  border-color: #ff7900;
+  box-shadow: 0 0 0 4px rgba(255, 121, 0, 0.12);
+}
+
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.admin-btn-principal {
+  min-height: 48px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #ff7900;
+  color: #ffffff;
+  font-weight: 800;
+  transition: 0.25s;
+}
+
+.admin-btn-principal:hover {
+  background: #e96900;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(255, 121, 0, 0.2);
+}
+
+.admin-btn-principal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-btn-secundario {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #333333;
+  font-weight: 700;
+}
+
+.admin-btn-secundario:hover {
+  background: #eeeeee;
+}
+
+/* TABLA */
+
+.admin-tabla-card {
+  overflow: hidden;
+}
+
+.admin-total {
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: #fff0e3;
+  color: #e96900;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-tabla {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+}
+
+.admin-tabla thead th {
+  padding: 17px 14px;
+  border-bottom: 2px solid #ff7900;
+  background: #171717;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.admin-tabla tbody td {
+  padding: 18px 14px;
+  border-color: #eeeeee;
+  color: #555555;
+  vertical-align: middle;
+}
+
+.admin-tabla tbody tr:hover {
+  background: #fffaf5;
+}
+
+.admin-tabla tbody td:first-child {
+  color: #171717;
+}
+
+/* ACCIONES */
+
+.admin-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-btn-editar,
+.admin-btn-eliminar {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  transition: 0.2s;
+}
+
+.admin-btn-editar {
+  border: 1px solid #ff7900;
+  background: #fff3e8;
+  color: #e96900;
+}
+
+.admin-btn-editar:hover {
+  background: #ff7900;
+  color: #ffffff;
+}
+
+.admin-btn-eliminar {
+  border: 1px solid #dc3545;
+  background: #ffffff;
+  color: #dc3545;
+}
+
+.admin-btn-eliminar:hover {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+.admin-btn-eliminar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ESTADO VACÍO */
+
+.admin-vacio {
+  padding: 55px 20px;
+  border: 1px dashed #dddddd;
+  border-radius: 10px;
+  background: #fafafa;
+  text-align: center;
+}
+
+.admin-vacio h4 {
+  color: #222222;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.5rem;
+}
+
+.admin-vacio p {
+  margin: 8px 0 0;
+  color: #777777;
+  font-size: 0.9rem;
+}
+
+/* MENSAJES */
+
+.admin-proveedores-page .alert {
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .admin-contenido {
+    padding-top: 35px;
+    padding-bottom: 40px;
+  }
+
+  .admin-card {
+    padding: 23px;
+  }
+
+  .admin-card-heading {
+    align-items: flex-start;
+  }
+
+  .admin-tabla {
+    min-width: 800px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header {
+    padding: 18px 0;
+  }
+
+  .admin-logo {
+    font-size: 1.6rem;
+  }
+
+  .admin-bienvenida {
+    max-width: 190px;
+    font-size: 0.72rem;
+  }
+
+  .admin-btn-salir {
+    padding: 9px 11px;
+    font-size: 0.72rem;
+  }
+
+  .admin-presentacion h2 {
+    font-size: 2rem;
+  }
+
+  .admin-card {
+    padding: 18px;
+  }
+
+  .admin-card-heading h3 {
+    font-size: 1.4rem;
+  }
+
+  .admin-form-actions {
+    flex-direction: column;
+  }
+
+  .admin-form-actions button {
+    width: 100%;
+  }
+}
