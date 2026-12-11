@@ -10,13 +10,13 @@ La conexión de `config/db.js` intenta Atlas y después la alternativa configura
 
 ## T4: crear cuenta
 
-`POST /api/usuarios/registro`
+`POST /api/usuarios/registro` — requiere JWT de administrador (RF-01, RF-03, RF-31).
 
- HEAD
+```json
 { "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
 ```
 
-Nombre obligatorio, correo válido y normalizado, contraseña de al menos 8 caracteres y máximo 72 bytes UTF-8. El controlador genera el hash bcrypt con bcryptjs, guarda con Mongoose y devuelve 201 con datos públicos. Siempre asigna `cliente`, aunque el cuerpo incluya otro rol. Datos inválidos: 422; correo duplicado: 409, también ante una colisión del índice único. El registro no emite token.
+Nombre obligatorio, correo válido y normalizado, contraseña de al menos 8 caracteres y máximo 72 bytes UTF-8. El controlador genera el hash bcrypt con bcryptjs, guarda con Mongoose y devuelve 201 con datos públicos. Solo un administrador puede ejecutar el alta. Siempre asigna `cliente`, aunque el cuerpo incluya otro rol. Datos inválidos: 422; correo duplicado: 409, también ante una colisión del índice único. El registro no emite token.
 
 ## T5: iniciar sesión
 
@@ -30,16 +30,16 @@ Se consulta internamente la cuenta y se compara la contraseña con `bcrypt.compa
 
 El token se firma con HS256 mediante jwt-simple y contiene únicamente `sub`, `rol`, `iat` y `exp`. Correo inexistente, contraseña incorrecta, datos de credenciales inválidos o cuenta inactiva reciben el mismo 401, sin token ni confirmación de que el correo exista. Una configuración JWT inválida o fallo inesperado devuelve 500 sin detalles internos. Nunca se devuelven contraseña ni hash.
 
-Solo están implementadas las rutas de registro y login. No hay listado, edición ni eliminación pública de usuarios. La verificación de tokens y permisos de las futuras rutas protegidas corresponde a T6; la firma de T5 no sustituye esa tarea. Las pantallas React siguen correspondiendo a T17.
+El router implementa login público, alta administrativa de clientes y CRUD protegido de proveedores/productos. No hay listado, edición ni eliminación de usuarios. El contrato y la trazabilidad están en [SPEC](../specs/001-sneakerzone-mvp/spec.md), [PLAN](../specs/001-sneakerzone-mvp/plan.md) y [TASK](../specs/001-sneakerzone-mvp/tasks.md).
 
 ## T7: alta inicial del administrador
 
-El registro público siempre crea clientes, así que el primer administrador se crea desde la terminal con un script local. No existe ningún endpoint para esto.
+El alta de clientes requiere administrador y asigna rol cliente. El primer administrador se crea desde la terminal con un script local; no existe ningún endpoint para esto.
 
 1. En tu `.env` (nunca en Git) define `ADMIN_NOMBRE`, `ADMIN_CORREO` y `ADMIN_PASSWORD` (mínimo 8 caracteres).
 2. Desde `backend` ejecuta `npm run crear-admin`.
 
-El script `crearAdmin.js` se conecta a MongoDB, llama a `crearAdministradorInicial` de `control/usuarioControl.js`, guarda la contraseña como hash bcrypt con rol `administrador` y se desconecta. Si el correo ya existe no modifica nada: no duplica la cuenta ni convierte a un cliente en administrador. Después puedes iniciar sesión con `POST /api/login` y el token tendrá `rol: "administrador"`. Un intento de registrarse como administrador por `POST /api/usuarios/registro` sigue creando un cliente.
+El script `crearAdmin.js` se conecta a MongoDB, llama a `crearAdministradorInicial` de `control/usuarioControl.js`, guarda la contraseña como hash bcrypt con rol `administrador` y se desconecta. Si el correo ya existe no modifica nada: no duplica la cuenta ni convierte a un cliente en administrador. Después puedes iniciar sesión con `POST /api/login` y el token tendrá `rol: "administrador"`. Una solicitud anónima al alta recibe 401; una solicitud autorizada siempre crea un cliente, aunque envíe otro rol.
 
 ## T12: consultar catálogo, inventario y detalle
 
@@ -63,7 +63,7 @@ Ambas respuestas incluyen los campos del producto y `proveedorId` con `_id` y `n
 
 El alta de productos de T13 permite crear los datos para estas consultas con `POST /api/productos/alta`, usando un proveedor existente de T8. La referencia se guarda como ObjectId en MongoDB.
 
-`npm test` ejecuta `test/productos.test.js`, que prueba el router, los controladores y la autorización sustituyendo las consultas MongoDB. Estas pruebas no abren puertos ni verifican una conexión MongoDB real. La verificación manual de datos y de `populate` sigue pendiente hasta realizar los pasos anteriores. La medición de rendimiento RNF-04 también requiere una ejecución con datos reales.
+Las consultas T12 se verifican con `test/catalogo.integracion.test.js` (T32). La integración requiere activación expresa y MongoDB real. El contrato de caché y la verificación de rendimiento corresponden a SPEC y TASK.
 
 ## T13: crear producto con proveedor existente
 
@@ -101,7 +101,7 @@ El alta requiere MongoDB Atlas o una réplica local con soporte de transacciones
 
 La escritura sobre el proveedor permite detectar conflictos con un borrado concurrente. Al implementar T11, la comprobación `Producto.exists({ proveedorId: id })` y el borrado del proveedor deben ejecutarse dentro de **una misma transacción**, usando su sesión en ambas operaciones, con reintento de conflictos transitorios. Si hay productos debe responder 409. Un `exists` seguido de un borrado fuera de transacción no cumple este protocolo. T14 usa el mismo mecanismo al actualizar un producto. T11 ya implementa este protocolo (ver sección T11).
 
-`node --test test/productos-alta.test.js` verifica validación, autorización, uso de la misma sesión y manejo de fallos con MongoDB simulado, sin abrir puertos. No sustituye la comprobación real del commit/rollback ni la prueba concurrente de alta y borrado que deberá hacerse al integrar T11. La tarea no se marca como verificada en MongoDB hasta ejecutar esas comprobaciones.
+Las validaciones de alta se comprueban en `test/proveedorControl.test.js` con MongoDB simulado. La concurrencia y el commit/rollback reales necesitan evidencia independiente en Jira (T24/TC-27).
 
 ## T11: eliminar proveedores sin productos asociados
 
@@ -139,7 +139,7 @@ Prueba manual en Postman:
 
 Para actualizar proveedores, el PUT también exige `nombreComercial`, `correoContacto` y `telefono` completos. Enviar solo `direccion` devuelve 422; ningún campo de una solicitud rechazada debe guardarse. La dirección sigue siendo opcional y, si se omite, conserva su valor previo.
 
-`npm test` ejecuta `test/actualizacion.test.js`: verifica actualización, reasignación, rechazo sin persistencia, permisos y regresión del alta, con consultas y transacciones simuladas, sin abrir puertos. El commit/rollback y la concurrencia con T11 deben verificarse posteriormente contra MongoDB real.
+La verificación manual de actualización y reasignación se registra en Jira con TC-24, TC-26, TC-27, TC-29 y TC-30. El archivo de pruebas de actualización utilizado durante el desarrollo no forma parte del repositorio actual.
 
 ## T15: eliminar productos del catálogo
 
@@ -157,21 +157,28 @@ Prueba manual en Postman (TC-25, TC-29, TC-30):
 
 La suite `test/catalogo.integracion.test.js` ejecuta login, consultas HTTP, JWT, búsquedas, detalle con proveedor, estados vacíos e inventario API contra una base MongoDB temporal separada. Se activa expresamente con `RUN_CATALOGO_TESTS=1` y `npm run test:catalogo`. No accede a datos de la aplicación; crea y elimina exclusivamente su propia base temporal. Sin esa variable la prueba queda omitida.
 
-Los requisitos, comandos PowerShell, casos visuales pendientes y resultados reales están en [T32 — pruebas de catálogo](../specs/001-sneakerzone-mvp/t32-pruebas-catalogo.md).
+La trazabilidad y los resultados conocidos se registran en [tasks.md](../specs/001-sneakerzone-mvp/tasks.md); las evidencias visuales y sus pasos pueden conservarse en Jira SNK-47.
 
 ## Pruebas
 
-`npm test` ejecuta las pruebas locales HTTP y de modelos en `test/autenticacion.test.js`, sustituyendo las consultas MongoDB. La integración real se activa en PowerShell con:
+Archivos existentes:
+
+- [proveedorControl.test.js](test/proveedorControl.test.js): validaciones de proveedores y alta de productos, con persistencia simulada.
+- [permisos.test.js](test/permisos.test.js): autenticación y permisos sobre rutas HTTP, con consultas sustituidas.
+- [catalogo.integracion.test.js](test/catalogo.integracion.test.js): T32 con HTTP y MongoDB reales, habilitada expresamente.
+
+Desde backend:
 
 ```powershell
-$env:RUN_MONGO_TESTS = '1'
 npm test
-Remove-Item Env:RUN_MONGO_TESTS
+$env:RUN_CATALOGO_TESTS = '1'
+try {
+    npm run test:catalogo
+} finally {
+    Remove-Item Env:RUN_CATALOGO_TESTS
+}
 ```
 
-`test/mongo.test.js` utiliza `MONGODB_TEST_URI` si está definida; en otro caso intenta las conexiones configuradas en el proyecto. Siempre reemplaza el nombre de base por uno nuevo `sneakerzone_test_<pid>_<fecha>`. Crea registros de prueba y elimina exclusivamente esa base al terminar, comprobando su nombre. Requiere permisos MongoDB para crear y eliminar esa base temporal.
+La integración usa MONGODB_TEST_URI si está definida; de lo contrario usa la conexión del backend con un nombre de base temporal `snk_t32_<tiempo>_<aleatorio>`. Comprueba el nombre antes de eliminar exclusivamente esa base. Requiere permisos MongoDB y acceso HTTP local; no necesita que inicies el servidor habitual. Las pruebas omitidas no cuentan como aprobadas.
 
-La comparación por tarea y las versiones instaladas están en `../specs/001-sneakerzone-mvp/comparacion-api-deportes.md`.
-
-{ "nombre": "Rogelio", "correo": "rogelio@example.com", "password": "MiClave123!" }
- 3aa2f01 (SNK-22 T7: alta inicial segura de administrador y documentacion)
+Guía general: [README](../README.md). Normas: [CONSTITUTION](../CONSTITUTION.md) y [AGENT](../AGENT.md). La documentación es un manual del código existente; no certifica pruebas no ejecutadas ni el cierre de tareas sin evidencia.

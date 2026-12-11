@@ -1,8 +1,12 @@
 # Plan técnico — Spec 001: SneakerZone MVP
 
-**Estado:** Propuesta técnica derivada de `spec.md` (Spec 001).  
+> Documentación SDD de entrega. Actualizada el 10/12/2026 mediante inspección del repositorio; esta revisión documental no ejecuta pruebas ni consulta el estado actual de Jira.
+>
+> Cadena verificable: [CONSTITUTION.md](../../CONSTITUTION.md) → [spec.md](spec.md) → [plan.md](plan.md) → [tasks.md](tasks.md) → código, TC, evidencia y commit/PR. [AGENT.md](../../AGENT.md) define la colaboración; [README.md](../../README.md), la instalación y uso.
+
+**Estado:** Propuesta técnica derivada de [spec.md](spec.md) (Spec 001).
 **Documento fuente de requisitos:** `specs/001-sneakerzone-mvp/spec.md`.  
-**Regla SDD:** Ante cualquier discrepancia, prevalece `spec.md`; se actualiza primero la especificación y después el plan, tareas, tests y código.  
+**Regla SDD:** Ante cualquier discrepancia, prevalece [spec.md](spec.md); se actualiza primero la especificación y después el plan, tareas, tests y código.
 **Identificadores vigentes:** H1–H12, RF-01–RF-31, RNF-01–RNF-08.
 
 ## 1. Objetivo y alcance
@@ -210,55 +214,61 @@ Se mantiene el prefijo global `/api`, configurado en `app.js` con `app.use('/api
 |---|---|---|---|---|---|
 | POST | `/usuarios/registro` | `/api/usuarios/registro` | `decodeToken`, `verificarAdministrador` | `registrarUsuario` | H1; RF-01–RF-04, RF-31 |
 | POST | `/login` | `/api/login` | público | `iniciarSesion` | H2; RF-05–RF-06, RF-31 |
-| POST | `/proveedores/alta` | `/api/proveedores/alta` | `decodeToken`, `verificarAdministrador` | `crearProveedor` | H5; RF-15, RF-20, RF-30 |
-| GET | `/proveedores/obtenerVarios` | `/api/proveedores/obtenerVarios` | `decodeToken`, `verificarAdministrador` | `obtenerVariosProveedores` | H6; RF-16, RF-30 |
-| GET | `/proveedores/obtenerUno/:id` | `/api/proveedores/obtenerUno/:id` | `decodeToken`, `verificarAdministrador` | `obtenerUnProveedor` | H6; RF-16, RF-29–RF-30 |
-| PUT | `/proveedores/actualizar/:id` | `/api/proveedores/actualizar/:id` | `decodeToken`, `verificarAdministrador` | `actualizarProveedor` | H7; RF-17, RF-20, RF-29–RF-30 |
-| DELETE | `/proveedores/baja/:id` | `/api/proveedores/baja/:id` | `decodeToken`, `verificarAdministrador` | `eliminarProveedor` | H8; RF-18–RF-19, RF-29–RF-30 |
-| POST | `/productos/alta` | `/api/productos/alta` | `decodeToken`, `verificarAdministrador` | `crearProducto` | H9; RF-21–RF-22, RF-26–RF-27, RF-30 |
-| GET | `/productos/obtenerVarios` | `/api/productos/obtenerVarios` | `decodeToken` | `obtenerVariosProductos` | H3–H4, H10; RF-10, RF-12–RF-14, RF-23, RF-30 |
-| GET | `/productos/obtenerUno/:id` | `/api/productos/obtenerUno/:id` | `decodeToken` | `obtenerUnProducto` | H3, H10; RF-11, RF-14, RF-23, RF-29–RF-30 |
-| PUT | `/productos/actualizar/:id` | `/api/productos/actualizar/:id` | `decodeToken`, `verificarAdministrador` | `actualizarProducto` | H11; RF-24, RF-26–RF-27, RF-29–RF-30 |
-| DELETE | `/productos/baja/:id` | `/api/productos/baja/:id` | `decodeToken`, `verificarAdministrador` | `eliminarProducto` | H12; RF-25, RF-29–RF-30 |
+| POST | `/proveedores/alta` | `/api/proveedores/alta` | `decodeToken`, `verificarAdministrador` | `crear` | H5; RF-15, RF-20, RF-30 |
+| GET | `/proveedores/obtenerVarios` | `/api/proveedores/obtenerVarios` | `decodeToken`, `verificarAdministrador` | `obtenerVarios` | H6; RF-16, RF-30 |
+| GET | `/proveedores/obtenerUno/:id` | `/api/proveedores/obtenerUno/:id` | `decodeToken`, `verificarAdministrador` | `obtenerUno` | H6; RF-16, RF-29–RF-30 |
+| PUT | `/proveedores/actualizar/:id` | `/api/proveedores/actualizar/:id` | `decodeToken`, `verificarAdministrador` | `actualizar` | H7; RF-17, RF-20, RF-29–RF-30 |
+| DELETE | `/proveedores/baja/:id` | `/api/proveedores/baja/:id` | `decodeToken`, `verificarAdministrador` | `eliminar` | H8; RF-18–RF-19, RF-29–RF-30 |
+| POST | `/productos/alta` | `/api/productos/alta` | `decodeToken`, `verificarAdministrador` | `crear` | H9; RF-21–RF-22, RF-26–RF-27, RF-30 |
+| GET | `/productos/obtenerVarios` | `/api/productos/obtenerVarios` | `decodeToken` | `obtenerVarios` | H3–H4, H10; RF-10, RF-12–RF-14, RF-23, RF-30 |
+| GET | `/productos/obtenerUno/:id` | `/api/productos/obtenerUno/:id` | `decodeToken` | `obtenerUno` | H3, H10; RF-11, RF-14, RF-23, RF-29–RF-30 |
+| PUT | `/productos/actualizar/:id` | `/api/productos/actualizar/:id` | `decodeToken`, `verificarAdministrador` | `actualizar` | H11; RF-24, RF-26–RF-27, RF-29–RF-30 |
+| DELETE | `/productos/baja/:id` | `/api/productos/baja/:id` | `decodeToken`, `verificarAdministrador` | `eliminar` | H12; RF-25, RF-29–RF-30 |
 
 **Búsqueda:** `GET /api/productos/obtenerVarios?buscar=running` filtra por nombre o marca, sin abrir una ruta pública (H4, RF-12). **Inventario:** el administrador reutiliza el endpoint de lectura de productos para su tabla; la seguridad depende del token, no de una segunda API (H10, RF-23). La lista de proveedores se solicita en el formulario de alta de producto con autorización administrativa (H9, RF-22). No hay endpoints de listado, actualización ni eliminación de usuarios (RF-04).
 
-### 5.1 Esquema propuesto de `routers/rutas.js` (mismo estilo que en clase)
+### 5.1 Router implementado (referencia del código revisado el 10/12/2026)
 
 ```js
-import { Router } from 'express';
-import { decodeToken, verificarAdministrador } from '../middleware/auth.js';
-import { registrarUsuario, iniciarSesion } from '../control/usuarioControl.js';
-import {
-  crearProveedor, obtenerVariosProveedores, obtenerUnProveedor,
-  actualizarProveedor, eliminarProveedor
-} from '../control/proveedorControl.js';
-import {
-  crearProducto, obtenerVariosProductos, obtenerUnProducto,
-  actualizarProducto, eliminarProducto
-} from '../control/productoControl.js';
+const express = require('express');
+const { registrarUsuario, iniciarSesion } = require('../control/usuarioControl');
+const { decodeToken, verificarAdministrador } = require('../middleware/auth');
 
-const router = Router();
+const productoControl = require('../control/productoControl');
+const proveedorControl = require('../control/proveedorControl');
 
-// Rutas públicas (sin decodeToken)
-router.post('/usuarios/registro', registrarUsuario);
+const router = express.Router();
+
+// ---------------------------------------------------------------------------
+// Rutas publicas de autenticacion (unicas sin decodeToken)
+// ---------------------------------------------------------------------------
+router.post(
+  '/usuarios/registro',
+  decodeToken,
+  verificarAdministrador,
+  registrarUsuario
+);
 router.post('/login', iniciarSesion);
 
-// Proveedores: CRUD protegido y exclusivo del administrador
-router.post('/proveedores/alta', decodeToken, verificarAdministrador, crearProveedor);
-router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, obtenerVariosProveedores);
-router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, obtenerUnProveedor);
-router.put('/proveedores/actualizar/:id', decodeToken, verificarAdministrador, actualizarProveedor);
-router.delete('/proveedores/baja/:id', decodeToken, verificarAdministrador, eliminarProveedor);
+// ---------------------------------------------------------------------------
+// Rutas de productos (lectura: cualquier JWT válido; escritura: administrador)
+// ---------------------------------------------------------------------------
+router.get('/productos/obtenerVarios', decodeToken, productoControl.obtenerVarios);
+router.get('/productos/obtenerUno/:id', decodeToken, productoControl.obtenerUno);
+router.post('/productos/alta', decodeToken, verificarAdministrador, productoControl.crear);
+router.put('/productos/actualizar/:id', decodeToken, verificarAdministrador, productoControl.actualizar);
+router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, productoControl.eliminar);
 
-// Productos: consultar con JWT; modificar solo como administrador
-router.post('/productos/alta', decodeToken, verificarAdministrador, crearProducto);
-router.get('/productos/obtenerVarios', decodeToken, obtenerVariosProductos);
-router.get('/productos/obtenerUno/:id', decodeToken, obtenerUnProducto);
-router.put('/productos/actualizar/:id', decodeToken, verificarAdministrador, actualizarProducto);
-router.delete('/productos/baja/:id', decodeToken, verificarAdministrador, eliminarProducto);
+// ---------------------------------------------------------------------------
+// Rutas de proveedores (todo el CRUD requiere JWT + administrador)
+// ---------------------------------------------------------------------------
+router.post('/proveedores/alta', decodeToken, verificarAdministrador, proveedorControl.crear);
+router.get('/proveedores/obtenerVarios', decodeToken, verificarAdministrador, proveedorControl.obtenerVarios);
+router.get('/proveedores/obtenerUno/:id', decodeToken, verificarAdministrador, proveedorControl.obtenerUno);
+router.put('/proveedores/actualizar/:id', decodeToken, verificarAdministrador, proveedorControl.actualizar);
+router.delete('/proveedores/baja/:id', decodeToken, verificarAdministrador, proveedorControl.eliminar);
 
-export default router;
+module.exports = router;
 ```
 
 Este código muestra **el contrato previsto**, no se afirma que ya esté implementado. Si el proyecto usa CommonJS en lugar de ES Modules, se adaptarán `import/export` a `require/module.exports` de forma uniforme, sin cambiar las rutas.
@@ -351,7 +361,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 - **Integridad:** probar producto sin `proveedorId`, `proveedorId` malformado/inexistente, cambio a proveedor inexistente, eliminación de proveedor ocupado, y posible concurrencia entre alta y borrado.
 - **Seguridad:** intentar alta anónima o asignación de rol administrador, credenciales erróneas, JWT ausente/vencido/firma alterada, cliente invocando endpoints de admin y ausencia de endpoints de actualización/eliminación/listado de usuarios.
 - **Rendimiento:** entorno local con 100 usuarios, 100 proveedores y 500 productos; medir P95 de consultas sin red externa, objetivo <2 s (RNF-04).
-- **Evidencia SDD:** un caso de prueba o evidencia manual reproducible por cada RF, relacionado con H y RNF; la siguiente etapa `tasks.md` deberá conservar identificadores (RNF-08).
+- **Evidencia SDD:** un caso de prueba o evidencia manual reproducible por cada RF, relacionado con H y RNF; la siguiente etapa [tasks.md](tasks.md) deberá conservar identificadores (RNF-08).
 
 ### 10.1 Matriz de trazabilidad completa (spec → plan → validación)
 
@@ -374,7 +384,7 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 
 ## 11. Correspondencia directa: ejemplos de clase → SneakerZone
 
-| Elemento observado | Adaptación | Por qué no cambia el `spec.md` |
+| Elemento observado | Adaptación | Por qué no cambia el [spec.md](spec.md) |
 |---|---|---|
 | `Deportes/routers/rutas.js` | `backend/routers/rutas.js` | El contrato de API se expresa con los nombres del profesor; conserva operaciones RF |
 | `/usuarios/registro` y `/login` públicos | Las mismas rutas bajo prefijo `/api` | Registro e inicio de sesión, únicos accesos sin JWT (H1–H2) |
@@ -393,14 +403,14 @@ Comprobar `Producto.exists({proveedorId: id})`; si hay al menos uno, responder 4
 - **H9–H12:** cinco endpoints `/api/productos/...`; `AdminProductos.jsx`, controlador y modelo; probar CRUD, existencia de proveedor en alta/edición y bloqueo sin rol (RF-21–RF-27, RF-29–RF-30).
 - **Transversales:** tres colecciones (RF-28), 404 por ID inexistente (RF-29), autorización por rol (RF-30), solo login público (RF-31); RNF-01–RNF-08 se validan con las pruebas de seguridad, datos, accesibilidad, errores, rendimiento y trazabilidad de la sección 10.
 
-**Control de cambios SDD:** Este plan se sincronizó con el `spec.md` de la versión 001: el contrato de endpoints `/api/login`, `/api/usuarios/registro`, `/api/proveedores/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` y `/api/productos/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` está documentado en ambos. Se mantienen H1–H12, RF-01–RF-31, RNF-01–RNF-08 y la prohibición de CRUD de usuarios. Las pruebas TC-01 a TC-31 son identificadores previstos para `tasks.md`, todavía no código implementado.
+**Control de cambios SDD:** Este plan se sincronizó con el [spec.md](spec.md) de la versión 001: el contrato de endpoints `/api/login`, `/api/usuarios/registro`, `/api/proveedores/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` y `/api/productos/{alta,obtenerVarios,obtenerUno/:id,actualizar/:id,baja/:id}` está documentado en ambos. Se mantienen H1–H12, RF-01–RF-31, RNF-01–RNF-08 y la prohibición de CRUD de usuarios. Los identificadores TC-01 a TC-31 son el contrato de verificación; los archivos existentes y sus resultados conocidos se distinguen de los casos pendientes en [tasks.md](tasks.md).
 
 
-## 13. Convención de evidencias compartida con `spec.md`
+## 13. Convención de evidencias compartida con [spec.md](spec.md)
 
-La especificación establece `TC-01` a `TC-31` para verificar individualmente `RF-01` a `RF-31`. El `tasks.md` podrá agrupar varias comprobaciones en una tarea, pero deberá mencionar todos los identificadores RF y TC afectados. Los escenarios RNF-01–RNF-08 también requieren evidencia explícita; no se considerarán pruebas realizadas hasta contar con ejecuciones o registros verificables. **Este documento es un plan, no código ya implementado.**
+La especificación establece `TC-01` a `TC-31` para verificar individualmente `RF-01` a `RF-31`. El [tasks.md](tasks.md) podrá agrupar varias comprobaciones en una tarea, pero deberá mencionar todos los identificadores RF y TC afectados. Los escenarios RNF-01–RNF-08 también requieren evidencia explícita; no se considerarán pruebas realizadas hasta contar con ejecuciones o registros verificables. **Este documento es un plan, no código ya implementado.**
 
-**Criterio de conformidad:** no incorporar endpoints distintos de los doce del apartado 5, salvo cambios aprobados primero en `spec.md`; no exponer operaciones `GET/PUT/PATCH/DELETE` de usuarios; no habilitar consulta anónima del catálogo; no registrar productos sin proveedor existente; no eliminar un proveedor referenciado.
+**Criterio de conformidad:** no incorporar endpoints distintos de los doce del apartado 5, salvo cambios aprobados primero en [spec.md](spec.md); no exponer operaciones `GET/PUT/PATCH/DELETE` de usuarios; no habilitar consulta anónima del catálogo; no registrar productos sin proveedor existente; no eliminar un proveedor referenciado.
 
 
 ## Organización del equipo y control de versiones (actualización 7 de diciembre de 2026)
@@ -419,3 +429,22 @@ La especificación establece `TC-01` a `TC-31` para verificar individualmente `R
 **Regla docente vigente:** las cuentas de cliente las crea un administrador autenticado; no hay registro público ni botón «Crear cuenta» en Login. Las pruebas TC-01 a TC-04 se interpretan como creación administrativa autorizada, validación y rechazo de intentos anónimos/elección de rol.
 
 **Revisión de plan:** los módulos actuales permanecen bajo CommonJS en backend; la responsabilidad de T8 se transfirió a Andrew y se añadieron T29–T39 para pruebas, documentación, integración y accesibilidad. El alcance funcional y las tres colecciones no cambian.
+
+
+## Auditoría de implementación y evidencia (10/12/2026)
+
+Esta sección distingue la arquitectura objetivo del código presente. Las secciones anteriores conservan el diseño; no todos los componentes propuestos existen todavía. Las claves, commits y criterios de cierre están en [TASK](tasks.md).
+
+| Historias / RF | Código presente y responsabilidad | Prueba/evidencia y estado |
+|---|---|---|
+| H1; RF-01–RF-04, RF-31 | [usuarioControl](../../backend/control/usuarioControl.js), [router](../../backend/routers/rutas.js): alta administrativa con rol cliente | Permisos cubiertos parcialmente en [permisos.test.js](../../backend/test/permisos.test.js); alta de clientes visual y TC completos requieren evidencia T17/T23 |
+| H2; RF-05–RF-09 | [Login](../../frontend/mi-react/src/components/Login.jsx), [sesión](../../frontend/mi-react/src/data/sesion.js), [auth](../../backend/middleware/auth.js), [encodeToken](../../backend/middleware/encodeToken.js) | Pruebas de permisos existentes y login real en T32; logout/caché y redirección 401 por verificar |
+| H3–H4; RF-10–RF-14 | [Catalogo](../../frontend/mi-react/src/components/Catalogo.jsx), [DetalleProducto](../../frontend/mi-react/src/components/DetalleProducto.jsx), [productosModel](../../frontend/mi-react/src/Models/productosModel.js), [productoControl](../../backend/control/productoControl.js) | [catalogo.integracion.test.js](../../backend/test/catalogo.integracion.test.js); T32 ejecutada, evidencia visual declarada por usuario en Jira |
+| H5–H8; RF-15–RF-20 | [AdminProveedores](../../frontend/mi-react/src/components/AdminProveedores.jsx), [proveedoresModel](../../frontend/mi-react/src/Models/proveedoresModel.js), [proveedorControl](../../backend/control/proveedorControl.js) | [proveedorControl.test.js](../../backend/test/proveedorControl.test.js) no cubre por sí solo todo el CRUD; T24 debe aportar 409 y concurrencia real |
+| H9–H12; RF-21–RF-27, RF-29, RF-30 | [productoControl](../../backend/control/productoControl.js): CRUD API implementado; [App](../../frontend/mi-react/src/App.jsx): panel visual provisional | T13–T15 y permisos con evidencia parcial; T22/T25 deben acreditar CRUD visual y casos completos |
+| RNF-01–RNF-03 | Hash, JWT y roles en controladores/middleware | Permisos y login de T32; no extrapolar a todo TC de autenticación |
+| RNF-04–RNF-05 | Catálogo, estilos y caché existentes | Falta evidencia P95, accesibilidad y pruebas visuales detalladas de T26 |
+| RNF-06 | Modelos y transacciones coordinadas T11/T13/T14 | Protocolo implementado; la prueba concurrente real se registra en T24 |
+| RNF-07–RNF-08 | Lockfiles, documentos SDD en sus ubicaciones originales, pruebas existentes y registro de Git | Versiones revisadas documentalmente; compilación, ejecución final y cierre Jira requieren evidencias T27/T38/T39 |
+
+El código guarda la sesión en sessionStorage; los módulos Models no son modelos MongoDB. El diseño exige limpieza de caché tras logout/401 y cambios de cuenta, pero esa exigencia no se considera aprobada sin evidencia. El catálogo React actualmente restringe a cliente, aunque la API admite también administrador; esta diferencia no modifica el contrato de SPEC.
