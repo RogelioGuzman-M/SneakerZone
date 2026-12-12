@@ -1,0 +1,19 @@
+T37 — Revisión de accesibilidad y compatibilidad de interfaz
+Trazabilidad: RF-10–RF-14, RF-15–RF-27; RNF-05, RNF-07.
+
+Cambios:
+- Etiquetas de búsqueda, estados y errores accesibles; HTML en español y foco visible.
+- Tablas administrativas con encabezados/caption y desplazamiento horizontal mediante flechas.
+- Se eliminó el ancho mínimo que causaba scroll horizontal en móvil.
+
+Verificación:
+- Vitest: 18 pruebas aprobadas.
+- ESLint y compilación Vite: aprobados.
+- Bootstrap instalado: 5.3.9.
+- Playwright: Login, catálogo, proveedores y productos a 320 px; catálogo a 1280 px.
+  Sin desbordamiento horizontal de página; las tablas se desplazan con flechas.
+  Búsquedas, etiquetas y foco de teclado visibles en la página.
+- Las respuestas de API fueron simuladas; no se probó Atlas ni un dispositivo físico.
+
+Estado: evidencia local reproducible. T37 no se marca completada hasta adjuntar en Jira
+la evidencia requerida y enlaces a commit/PR.

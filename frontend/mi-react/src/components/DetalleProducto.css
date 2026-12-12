@@ -21,6 +21,11 @@
   background: #f36b21;
 }
 
+.detalle-volver:focus-visible {
+  outline: 2px solid #f36b21;
+  outline-offset: 3px;
+}
+
 .detalle-tarjeta {
   display: grid;
   grid-template-columns: 1fr 1fr;
