@@ -13,6 +13,7 @@ El MVP utiliza React, Vite y Bootstrap en el frontend; Node.js, Express y Mongoo
 | [tasks.md](specs/001-sneakerzone-mvp/tasks.md) | 39 tareas, responsables, Jira, matrices y referencias Git | RF/TC ↔ T1–T39 ↔ SNK ↔ evidencia y commit/PR |
 | [AGENT.md](AGENT.md) | Procedimiento de colaboración y validación | C-01–C-08 → tareas, código y evidencias |
 | [CONSTITUTION.md](CONSTITUTION.md) | Principios, control de cambios y definición de terminado | C-01–C-08 → RF/RNF y tareas |
+| [Entrega T38/T39](specs/001-sneakerzone-mvp/entrega-T38-T39.md) | Manual técnico, Atlas, arranque, Git, demostración y checklist | SNK-53/SNK-54; RF-01–RF-31; RNF-07/RNF-08 |
 
 La cadena de entrega es **principio → historia/requisito → plan → tarea/Jira → código → prueba → evidencia → commit/PR**. La especificación, el plan y las tareas permanecen en `specs/001-sneakerzone-mvp/`. AGENT.md y CONSTITUTION.md están en la raíz.
 
@@ -94,8 +95,12 @@ Todas las rutas incluyen `/api`. Envía `Authorization: Bearer <token>` salvo en
 | POST | `/api/productos/alta` | Administrador | T13 |
 | PUT | `/api/productos/actualizar/:id` | Administrador | T14 |
 | DELETE | `/api/productos/baja/:id` | Administrador | T15 |
+| POST | `/api/productos/subirImagen/:id` | Administrador | Ampliación de PR #30; pendiente de conciliar con SPEC |
+| GET | `/api/productos/obtenerImagen/:id` | Cliente o administrador | Ampliación de PR #30 |
 
 Códigos principales: 200 consulta/modificación/baja, 201 alta, 400 identificador o JSON inválido, 401 autenticación, 403 permisos, 404 recurso inexistente, 409 conflicto de integridad y 422 datos inválidos. Los casos y ejemplos están en [backend/README.md](backend/README.md).
+
+La versión actual permite subir archivos de imagen y los almacena en `backend/imagenes`; `/imagenes` se sirve como recurso estático público. Esos archivos no se versionan y requieren respaldo separado de MongoDB. Las diferencias de alcance respecto de SPEC y los hallazgos de dependencias están en el manual T38/T39.
 
 ## Verificación y evidencias
 
@@ -120,7 +125,9 @@ La evidencia manual puede residir en Jira: incluir TC, pasos, esperado, observad
 
 ## Estado de conformidad de la entrega
 
-La documentación presenta instalación y uso en formato de manual de entrega. `/admin/productos` utiliza `AdminProductos` y sus formularios de CRUD, cubiertos por las pruebas de componentes de T25. Deben verificarse por separado el acceso del administrador al catálogo en React, la limpieza de caché al cerrar sesión y la redirección visible inmediata tras 401. Las pruebas jsdom no sustituyen la comprobación visual móvil/escritorio ni la medición P95 de T26. Los pendientes y evidencias se registran en tasks.md.
+Revisión del **12/12/2026**: 42 tests backend aprobados (3 integraciones omitidas por defecto), 18 tests React aprobados, build/lint y arranque HTTP de Vite correctos. Las pruebas activadas de Atlas y el nuevo arranque real del backend fallaron por conexión; no se declaran aprobadas en esta revisión. Se instaló con `npm ci` una dependencia que faltaba localmente. El informe npm registra 3 dependencias afectadas en el backend (2 altas y 1 moderada), pendientes de revisión.
+
+La documentación presenta instalación y uso en formato de manual de entrega. `/admin/productos` utiliza `AdminProductos` y sus formularios de CRUD, cubiertos por pruebas de componentes. App.jsx ya permite cliente y administrador en catálogo/detalle. Persisten por verificar la limpieza de caché tras cerrar sesión y la redirección visible inmediata tras 401. Las pruebas jsdom no sustituyen la comprobación visual móvil/escritorio ni la medición P95 de T26. Los pendientes, ramas y evidencias actuales se registran en el [manual conjunto T38/T39](specs/001-sneakerzone-mvp/entrega-T38-T39.md).
 
 ## Equipo y flujo de integración
 
