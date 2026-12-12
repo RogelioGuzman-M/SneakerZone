@@ -9,6 +9,7 @@ import {
   eliminarProveedor
 } from '../Models/proveedoresModel';
 
+import desplazarTablaConTeclado from '../utils/desplazamientoTabla';
 import { obtenerUsuario, cerrarSesion } from '../data/sesion';
 import './AdminProveedores.css';
 
@@ -355,15 +356,22 @@ function AdminProveedores() {
               <p>Utiliza el formulario para agregar el primer proveedor.</p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive"
+              role="region"
+              aria-label="Tabla de proveedores; usa las flechas izquierda y derecha para desplazarte horizontalmente"
+              tabIndex={0}
+              onKeyDown={desplazarTablaConTeclado}
+            >
               <table className="table admin-tabla align-middle">
+                <caption className="visually-hidden">Proveedores registrados</caption>
                 <thead>
                   <tr>
-                    <th>Nombre comercial</th>
-                    <th>Correo</th>
-                    <th>Teléfono</th>
-                    <th>Dirección</th>
-                    <th>Acciones</th>
+                    <th scope="col">Nombre comercial</th>
+                    <th scope="col">Correo</th>
+                    <th scope="col">Teléfono</th>
+                    <th scope="col">Dirección</th>
+                    <th scope="col">Acciones</th>
                   </tr>
                 </thead>
 

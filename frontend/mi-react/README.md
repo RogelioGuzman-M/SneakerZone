@@ -39,7 +39,7 @@ npm test
 
 `npm run test:watch` abre el modo de desarrollo de las pruebas. La configuración está en `vitest.config.js`; `test/setup.js` limpia el DOM, la sesión y los mocks entre casos. Las dependencias Vitest, Testing Library y jsdom son solo de desarrollo y están fijadas en `package-lock.json`.
 
-`test/productos.test.jsx` cubre catálogo, búsqueda por nombre/marca, vacío, detalle, navegación, inventario, alta, edición/reasignación, confirmación/cancelación de baja, campos inválidos y restricciones por rol. Ejecuta los componentes con sus módulos Models y cliente HTTP; sustituye únicamente `fetch` para controlar respuestas. Estas 16 pruebas no utilizan Atlas ni verifican diseño en un navegador físico.
+`test/productos.test.jsx` cubre catálogo, búsqueda por nombre/marca, vacío, detalle, navegación, inventario, alta, edición/reasignación, confirmación/cancelación de baja, campos inválidos, restricciones por rol y etiquetas/navegación por teclado. Ejecuta los componentes con sus módulos Models y cliente HTTP; sustituye únicamente `fetch` para controlar respuestas. Estas 18 pruebas no utilizan Atlas ni verifican diseño en un navegador físico.
 
 Resultado del 11/12/2026: **16 pruebas aprobadas**, compilación (`npm run build`) y lint (`npm run lint`) satisfactorios. La API y persistencia reales se verifican aparte desde backend con `npm run test:t25`, siguiendo su README. Las pruebas de componentes y la integración API forman evidencias complementarias; no equivalen a una prueba E2E con navegador real.
 
@@ -52,3 +52,9 @@ Referencias de configuración: [entorno jsdom de Vitest](https://vitest.dev/guid
 - [AGENT](../../AGENT.md) y [CONSTITUTION](../../CONSTITUTION.md): colaboración y principios.
 
 Las capturas y resultados manuales se adjuntan en Jira con TC, fecha, entorno y resultado observado, sin tokens ni credenciales.
+
+### T37: accesibilidad y responsive
+
+Se añadieron etiquetas accesibles a los buscadores, estados y errores anunciables, foco visible, tablas con caption/encabezados y desplazamiento horizontal por teclado. El idioma/documento se identifica como `es-MX`. La evidencia de la revisión de interfaz está en [Pruebas_37.txt](./Pruebas_37.txt).
+
+La suite Vitest, ESLint y la compilación validan el código. Playwright en navegador verificó Login, catálogo y paneles administrativos a 320 px; catálogo también a 1280 px. No hubo desbordamiento horizontal de página y las tablas administrativas se desplazaron con flechas. Se usaron respuestas API simuladas; esto no sustituye pruebas con backend/Atlas ni dispositivos físicos.

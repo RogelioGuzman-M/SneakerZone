@@ -10,6 +10,7 @@ import {
   eliminarProducto
 } from '../Models/productosModel';
 
+import desplazarTablaConTeclado from '../utils/desplazamientoTabla';
 import { obtenerProveedores } from '../Models/proveedoresModel';
 import { obtenerUsuario, cerrarSesion } from '../data/sesion';
 
@@ -432,6 +433,8 @@ function AdminProductos() {
                   className="form-control"
                   value={formulario.proveedorId}
                   onChange={manejarCambio}
+                  aria-describedby={proveedores.length === 0 ? 'proveedorAyuda' : undefined}
+                  disabled={proveedores.length === 0}
                   required
                 >
                   <option value="">Selecciona un proveedor</option>
@@ -444,7 +447,7 @@ function AdminProductos() {
                 </select>
 
                 {proveedores.length === 0 && (
-                  <small className="text-danger">
+                  <small id="proveedorAyuda" className="text-danger" role="status">
                     Primero debes registrar un proveedor.
                   </small>
                 )}
@@ -557,7 +560,7 @@ function AdminProductos() {
               <p className="text-muted mt-3">Cargando productos...</p>
             </div>
           ) : productosFiltrados.length === 0 ? (
-            <div className="admin-vacio">
+            <div className="admin-vacio" role="status">
               <h4>No hay productos disponibles</h4>
               <p>
                 {busqueda
@@ -566,19 +569,26 @@ function AdminProductos() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive"
+              role="region"
+              aria-label="Tabla de productos; usa las flechas izquierda y derecha para desplazarte horizontalmente"
+              tabIndex={0}
+              onKeyDown={desplazarTablaConTeclado}
+            >
               <table className="table admin-tabla align-middle">
+                <caption className="visually-hidden">Productos registrados</caption>
                 <thead>
                   <tr>
-                    <th>Producto</th>
-                    <th>Marca</th>
-                    <th>Modelo</th>
-                    <th>Descripción</th>
-                    <th>Talla</th>
-                    <th>Precio</th>
-                    <th>Existencias</th>
-                    <th>Proveedor</th>
-                    <th>Acciones</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Marca</th>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Talla</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Existencias</th>
+                    <th scope="col">Proveedor</th>
+                    <th scope="col">Acciones</th>
                   </tr>
                 </thead>
 

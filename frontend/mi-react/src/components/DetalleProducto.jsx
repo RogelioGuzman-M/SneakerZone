@@ -46,32 +46,34 @@ function DetalleProducto() {
 
   if (cargando) {
     return (
-      <div className="detalle-contenedor">
+      <main className="detalle-contenedor" role="status" aria-live="polite">
         <p className="detalle-mensaje">Cargando información del producto...</p>
-      </div>
+      </main>
     );
   }
 
   if (error || !producto) {
     return (
-      <div className="detalle-contenedor">
+      <main className="detalle-contenedor">
         <button
+          type="button"
           className="detalle-volver"
           onClick={() => navigate('/catalogo')}
         >
           Volver al catálogo
         </button>
 
-        <div className="detalle-error">
+        <div className="detalle-error" role="alert">
           {error || 'Producto no encontrado.'}
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
     <main className="detalle-contenedor">
       <button
+        type="button"
         className="detalle-volver"
         onClick={() => navigate('/catalogo')}
       >

@@ -463,6 +463,7 @@ Las casillas conservan el cierre formal histórico: no se marcan todas como term
   - **Depende de:** T19–T22.
   - **Trabajo:** Probar teclado, etiquetas, mensajes, responsive móvil; registrar y corregir defectos.
   - **Hecho cuando:** hay pruebas o entregables reproducibles, resultados documentados y enlaces a commits/PR en Jira. No declarar finalizada sin evidencia.
+  - **Evidencia local:** [Pruebas_37.txt](../../frontend/mi-react/Pruebas_37.txt). T37 permanece abierta hasta adjuntar en Jira la evidencia solicitada y los enlaces a commit/PR.
 
 <a id="t38"></a>
 

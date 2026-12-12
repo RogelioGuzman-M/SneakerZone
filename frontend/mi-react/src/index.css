@@ -19,7 +19,6 @@
 html,
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100%;
 }
 
@@ -52,7 +51,10 @@ h6 {
 /* ===== ACCESIBILIDAD ===== */
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
   outline: 2px solid #f97316;
   outline-offset: 2px;
 }
