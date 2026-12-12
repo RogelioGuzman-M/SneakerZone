@@ -105,7 +105,8 @@ const mockUsuario = Usuario.findById;
 
 Usuario.findById = consultaUsuario;
 
-const solicitar = async (metodo, ruta, token) => {
+
+const solicitar = async (metodo, ruta, token, cuerpo) => {
   const opciones = {
     method: metodo,
     headers: {
@@ -115,6 +116,10 @@ const solicitar = async (metodo, ruta, token) => {
 
   if (token) {
     opciones.headers.Authorization = `Bearer ${token}`;
+  }
+
+  if (cuerpo !== undefined) {
+    opciones.body = cuerpo;
   }
 
   const respuesta = await fetch(`${baseURL}${ruta}`, opciones);
@@ -152,6 +157,18 @@ after(async () => {
 // --------------------------------------------------
 // RF-08: AUTENTICACIÓN
 // --------------------------------------------------
+
+test('T35: rechaza una solicitud con JSON malformado con 400', async () => {
+  const r = await solicitar(
+    'POST',
+    '/api/productos/alta',
+    tokens.administrador,
+    '{"nombre": '
+  );
+
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error.codigo, 'JSON_INVALIDO');
+});
 
 test('RF-08: rechaza una solicitud sin token con 401', async () => {
   const r = await solicitar('GET', '/api/productos/obtenerVarios');

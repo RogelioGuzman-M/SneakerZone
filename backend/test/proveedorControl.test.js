@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 
 const Proveedor = require('../modelo/proveedor');
 const proveedorControl = require('../control/proveedorControl');
+const Producto = require('../modelo/producto');
 const productoControl = require('../control/productoControl');
 
 // Simula la respuesta de Express.
@@ -114,6 +115,158 @@ test('Proveedor: permite registrar dos proveedores con el mismo correo', async (
 // --------------------------------------------------
 // PRUEBAS DE VALIDACIÓN DEL PROVEEDOR EN PRODUCTOS
 // --------------------------------------------------
+
+test('Producto: rechaza un precio enviado como texto', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: '1500',
+    existencias: 5,
+    proveedorId: new mongoose.Types.ObjectId().toString()
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.precio);
+});
+
+test('Producto: rechaza existencias negativas', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: 1500,
+    existencias: -1,
+    proveedorId: new mongoose.Types.ObjectId().toString()
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.existencias);
+});
+
+test('Producto: rechaza precios negativos', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: -100,
+    existencias: 5,
+    proveedorId: new mongoose.Types.ObjectId().toString()
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.precio);
+});
+
+test('Producto: rechaza existencias con decimales', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: 1500,
+    existencias: 5.5,
+    proveedorId: new mongoose.Types.ObjectId().toString()
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.existencias);
+});
+
+test('Producto: rechaza una descripción que no sea texto', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: 1500,
+    existencias: 5,
+    proveedorId: new mongoose.Types.ObjectId().toString(),
+    descripcion: 123
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.descripcion);
+});
+
+test('Producto: rechaza una imagen que no sea texto', async () => {
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  const datosProducto = {
+    nombre: 'Tenis de prueba',
+    marca: 'Nike',
+    modelo: 'Air Test',
+    talla: '27',
+    precio: 1500,
+    existencias: 5,
+    proveedorId: new mongoose.Types.ObjectId().toString(),
+    imagen: 123
+  };
+
+  await productoControl.crear(
+    { body: datosProducto },
+    res,
+    (error) => { errorRecibido = error; }
+  );
+
+  assert.equal(errorRecibido.status, 422);
+  assert.equal(errorRecibido.codigo, 'DATOS_INVALIDOS');
+  assert.ok(errorRecibido.detalles.imagen);
+});
 
 test('Producto: rechaza el alta cuando falta proveedorId', async () => {
   const res = crearRespuesta();
@@ -264,4 +417,58 @@ test('Producto: registra correctamente un producto con proveedor existente', asy
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.mensaje, 'Producto registrado correctamente.');
   assert.equal(res.body.producto.nombre, 'Tenis de prueba');
+});
+
+// --------------------------------------------------
+// PRUEBAS DE PROTECCIÓN AL ELIMINAR PROVEEDORES
+// --------------------------------------------------
+
+test('Proveedor: impide eliminar un proveedor que tiene productos asociados', async (t) => {
+  const proveedorId = new mongoose.Types.ObjectId().toString();
+
+  // Simulamos la transacción.
+  t.mock.method(
+    mongoose.connection,
+    'transaction',
+    async (callback) => callback({})
+  );
+
+  // Simulamos que el proveedor existe.
+  t.mock.method(
+    Proveedor,
+    'findById',
+    () => ({
+      select() {
+        return this;
+      },
+      session() {
+        return this;
+      },
+      lean: async () => ({ _id: proveedorId })
+    })
+  );
+
+  // Simulamos que el proveedor tiene dos productos asociados.
+  t.mock.method(
+    Producto,
+    'countDocuments',
+    () => ({
+      session: async () => 2
+    })
+  );
+
+  const res = crearRespuesta();
+  let errorRecibido;
+
+  await proveedorControl.eliminar(
+    { params: { id: proveedorId } },
+    res,
+    (error) => {
+      errorRecibido = error;
+    }
+  );
+
+  assert.equal(errorRecibido.status, 409);
+  assert.equal(errorRecibido.codigo, 'PROVEEDOR_CON_PRODUCTOS');
+  assert.equal(errorRecibido.detalles.productosAsociados, 2);
 });
