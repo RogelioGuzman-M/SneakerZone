@@ -6,6 +6,7 @@ import { obtenerUsuario, cerrarSesion } from '../data/sesion';
 import './Catalogo.css';
 
 function Catalogo() {
+  const URL_BACKEND = 'http://localhost:3000';
   const navigate = useNavigate();
   const [productos, setProductos] = useState([]);
   const [buscar, setBuscar] = useState('');
@@ -79,6 +80,26 @@ return (
           Encuentra el par perfecto para tu estilo.
         </p>
       </section>
+            {/* OPCIONES EXCLUSIVAS DEL ADMINISTRADOR */}
+      {usuario?.rol === 'administrador' && (
+        <div className="d-flex flex-wrap gap-2 mb-4">
+          <button
+            type="button"
+            className="btn btn-dark"
+            onClick={() => navigate('/admin/productos')}
+          >
+            Ir a productos
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline-dark"
+            onClick={() => navigate('/admin/proveedores')}
+          >
+            Ir a proveedores
+          </button>
+        </div>
+      )}
 
       {/* BUSCADOR */}
       <form onSubmit={buscarProductos} className="catalogo-buscador">
@@ -129,7 +150,7 @@ return (
                 <div className="catalogo-imagen-contenedor">
                   {producto.imagen ? (
                     <img
-                      src={producto.imagen}
+                      src={`${URL_BACKEND}/${producto.imagen.replace(/^\/+/, '')}`}
                       className="catalogo-imagen"
                       alt={producto.nombre}
                     />

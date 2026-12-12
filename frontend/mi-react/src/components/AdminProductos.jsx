@@ -6,6 +6,7 @@ import {
   obtenerProductos,
   crearProducto,
   actualizarProducto,
+  subirImagenProducto,
   eliminarProducto
 } from '../Models/productosModel';
 
@@ -35,6 +36,7 @@ function AdminProductos() {
 
   const [formulario, setFormulario] = useState(formularioInicial);
   const [productoEditando, setProductoEditando] = useState(null);
+  const [imagenSeleccionada, setImagenSeleccionada] = useState(null);
 
   const [busqueda, setBusqueda] = useState('');
 
@@ -81,72 +83,98 @@ function AdminProductos() {
 
   // Limpiar formulario
   const limpiarFormulario = () => {
-    setFormulario(formularioInicial);
-    setProductoEditando(null);
-  };
+  setFormulario(formularioInicial);
+  setProductoEditando(null);
+  setImagenSeleccionada(null);
+};
 
   // Registrar o actualizar producto
   const guardarProducto = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      setGuardando(true);
-      setError('');
-      setMensaje('');
+  try {
+    setGuardando(true);
+    setError('');
+    setMensaje('');
 
-      if (!formulario.proveedorId) {
-        setError('Debes seleccionar un proveedor.');
-        return;
-      }
-
-      const datosProducto = {
-        ...formulario,
-        nombre: formulario.nombre.trim(),
-        marca: formulario.marca.trim(),
-        modelo: formulario.modelo.trim(),
-        talla: formulario.talla.trim(),
-        precio: Number(formulario.precio),
-        existencias: Number(formulario.existencias),
-        descripcion: formulario.descripcion.trim(),
-        imagen: formulario.imagen.trim()
-      };
-
-      if (
-        !Number.isFinite(datosProducto.precio) ||
-        datosProducto.precio < 0
-      ) {
-        setError('El precio debe ser un número válido mayor o igual a cero.');
-        return;
-      }
-
-      if (
-        !Number.isSafeInteger(datosProducto.existencias) ||
-        datosProducto.existencias < 0
-      ) {
-        setError('Las existencias deben ser un número entero mayor o igual a cero.');
-        return;
-      }
-
-      if (productoEditando) {
-        await actualizarProducto(productoEditando, datosProducto);
-        setMensaje('Producto actualizado correctamente.');
-      } else {
-        await crearProducto(datosProducto);
-        setMensaje('Producto registrado correctamente.');
-      }
-
-      limpiarFormulario();
-      await cargarDatos();
-    } catch (err) {
-      setError(err.message || 'No fue posible guardar el producto.');
-    } finally {
-      setGuardando(false);
+    if (!formulario.proveedorId) {
+      setError('Debes seleccionar un proveedor.');
+      return;
     }
-  };
+
+    const datosProducto = {
+      ...formulario,
+      nombre: formulario.nombre.trim(),
+      marca: formulario.marca.trim(),
+      modelo: formulario.modelo.trim(),
+      talla: formulario.talla.trim(),
+      precio: Number(formulario.precio),
+      existencias: Number(formulario.existencias),
+      descripcion: formulario.descripcion.trim()
+    };
+
+    // La imagen se sube mediante FormData, no como texto.
+    delete datosProducto.imagen;
+
+    if (
+      !Number.isFinite(datosProducto.precio) ||
+      datosProducto.precio < 0
+    ) {
+      setError('El precio debe ser un número válido mayor o igual a cero.');
+      return;
+    }
+
+    if (
+      !Number.isSafeInteger(datosProducto.existencias) ||
+      datosProducto.existencias < 0
+    ) {
+      setError('Las existencias deben ser un número entero mayor o igual a cero.');
+      return;
+    }
+
+    let productoGuardado;
+
+    if (productoEditando) {
+      const respuesta = await actualizarProducto(
+        productoEditando,
+        datosProducto
+      );
+
+      productoGuardado = respuesta.producto;
+    } else {
+      const respuesta = await crearProducto(datosProducto);
+
+      productoGuardado = respuesta.producto;
+    }
+
+    // Subir imagen únicamente si se seleccionó un archivo.
+    if (imagenSeleccionada) {
+      await subirImagenProducto(
+        productoGuardado._id,
+        imagenSeleccionada
+      );
+    }
+
+    setMensaje(
+      productoEditando
+        ? 'Producto actualizado correctamente.'
+        : 'Producto registrado correctamente.'
+    );
+
+    limpiarFormulario();
+    await cargarDatos();
+
+  } catch (err) {
+    setError(err.message || 'No fue posible guardar el producto.');
+  } finally {
+    setGuardando(false);
+  }
+};
 
   // Preparar producto para edición
   const editarProducto = (producto) => {
     setProductoEditando(producto._id);
+    setImagenSeleccionada(null);
 
     setFormulario({
       nombre: producto.nombre || '',
@@ -157,7 +185,7 @@ function AdminProductos() {
       existencias: String(producto.existencias ?? ''),
       proveedorId: producto.proveedorId?._id || producto.proveedorId || '',
       descripcion: producto.descripcion || '',
-      imagen: producto.imagen || ''
+      
     });
 
     setError('');
@@ -255,6 +283,14 @@ function AdminProductos() {
           >
             Ir a proveedores
           </button>
+
+          <button
+  type="button"
+  className="admin-btn-secundario"
+  onClick={() => navigate('/catalogo')}
+>
+  Ver catálogo
+</button>
         </section>
 
         {error && (
@@ -414,20 +450,32 @@ function AdminProductos() {
                 )}
               </div>
 
-              <div className="col-12 col-md-6">
-                <label htmlFor="imagen" className="form-label">
-                  Imagen (URL)
-                </label>
-                <input
-                  type="url"
-                  id="imagen"
-                  name="imagen"
-                  className="form-control"
-                  value={formulario.imagen}
-                  onChange={manejarCambio}
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                />
-              </div>
+              <div className="col-12">
+  <label htmlFor="imagen" className="form-label">
+    Imagen del producto
+  </label>
+
+  <input
+    type="file"
+    id="imagen"
+    className="form-control"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={(e) => {
+      const archivo = e.target.files?.[0] || null;
+      setImagenSeleccionada(archivo);
+    }}
+  />
+
+  <small className="text-muted">
+    Formatos permitidos: JPG, PNG y WEBP.
+  </small>
+
+  {imagenSeleccionada && (
+    <p className="mt-2 mb-0">
+      Archivo seleccionado: {imagenSeleccionada.name}
+    </p>
+  )}
+</div>
 
               <div className="col-12">
                 <label htmlFor="descripcion" className="form-label">
