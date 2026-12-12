@@ -238,6 +238,12 @@
 /* RESPONSIVE */
 
 @media (max-width: 576px) {
+  .catalogo-header .container {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 16px;
+  }
+
   .catalogo-presentacion {
     padding-top: 45px;
   }

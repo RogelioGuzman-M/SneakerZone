@@ -65,7 +65,7 @@ return (
           </p>
         </div>
 
-        <button className="catalogo-btn-salir" onClick={cerrar}>
+        <button type="button" className="catalogo-btn-salir" onClick={cerrar}>
           Cerrar sesión
         </button>
       </div>
@@ -103,8 +103,12 @@ return (
 
       {/* BUSCADOR */}
       <form onSubmit={buscarProductos} className="catalogo-buscador">
+        <label className="visually-hidden" htmlFor="buscarProductos">
+          Buscar productos
+        </label>
         <div className="input-group">
           <input
+            id="buscarProductos"
             type="text"
             className="form-control"
             placeholder="Buscar por nombre o marca..."
@@ -136,7 +140,7 @@ return (
 
       {/* CATÁLOGO VACÍO */}
       {!cargando && !error && productos.length === 0 && (
-        <div className="catalogo-mensaje">
+        <div className="catalogo-mensaje" role="status">
           No se encontraron productos.
         </div>
       )}
@@ -190,6 +194,7 @@ return (
 )}
 
 <button
+  type="button"
   className="catalogo-btn-detalle"
   onClick={() => navigate(`/catalogo/${producto._id}`)}
 >

@@ -17,7 +17,7 @@ Construir una aplicación web de catálogo de tenis con alta administrativa de *
 
 ## 2. Arquitectura (adaptada a los ejercicios de clase)
 
-**Acuerdo vigente del 3 de diciembre de 2026:** router → controlador → modelo. El controlador realiza validaciones, bcryptjs y consultas MongoDB, como API-Deportes. `services/` se reserva para APIs externas y no interviene en registro/login. `middleware/encodeToken.js` firma el JWT con `jwt-simple`; la verificación y permisos de T6 permanecen pendientes. El formato de errores uniforme y los roles corresponden a los requisitos propios de SneakerZone.
+**Acuerdo vigente del 3 de diciembre de 2026:** router → controlador → modelo. El controlador realiza validaciones, bcryptjs y consultas MongoDB, como API-Deportes. `services/` se reserva para APIs externas y no interviene en registro/login. `middleware/encodeToken.js` firma el JWT con `jwt-simple`; `middleware/auth.js` valida el token y el rol en las rutas protegidas (T6). La evidencia de conformidad se registra por TC en [tasks.md](tasks.md); este plan no afirma el estado actual de Jira. El formato de errores uniforme y los roles corresponden a los requisitos propios de SneakerZone.
 
 Se conserva el diseño cliente-servidor y las tres colecciones, pero se adopta la **estructura de carpetas, el estilo de rutas y los nombres de capas usados por el profesor**. La nomenclatura de endpoints de clase (`alta`, `obtenerVarios`, `obtenerUno`, `actualizar`, `baja`) es una adaptación técnica del contrato del plan anterior, **no una historia o requisito nuevo**.
 

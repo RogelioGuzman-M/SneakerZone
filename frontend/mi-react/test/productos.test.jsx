@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Catalogo from '../src/components/Catalogo';
 import DetalleProducto from '../src/components/DetalleProducto';
+import AdminProveedores from '../src/components/AdminProveedores';
 import AdminProductos from '../src/components/AdminProductos';
 import RutaProtegida from '../src/components/RutaProtegida';
 import { guardarSesion } from '../src/data/sesion';
@@ -78,7 +79,7 @@ const abrir = (ruta = '/catalogo') => render(
       <Route path="/catalogo" element={<RutaProtegida rol="cliente"><Catalogo /></RutaProtegida>} />
       <Route path="/catalogo/:id" element={<RutaProtegida rol="cliente"><DetalleProducto /></RutaProtegida>} />
       <Route path="/admin/productos" element={<RutaProtegida rol="administrador"><AdminProductos /></RutaProtegida>} />
-      <Route path="/admin/proveedores" element={<p>Proveedores de prueba</p>} />
+      <Route path="/admin/proveedores" element={<RutaProtegida rol="administrador"><AdminProveedores /></RutaProtegida>} />
       <Route path="/login" element={<p>Iniciar sesión de prueba</p>} />
     </Routes>
   </MemoryRouter>
@@ -121,8 +122,20 @@ describe('T25: catálogo y detalle', () => {
   });
   it('TC-13: catálogo vacío no muestra tarjetas', async () => {
     productos = []; sesion(); abrir();
-    expect(await screen.findByText('No se encontraron productos.')).toBeTruthy();
+    const mensaje = await screen.findByText('No se encontraron productos.');
+    expect(mensaje.closest('[role="status"]')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ver detalle' })).toBeNull();
+  });
+  it('permite encontrar el buscador por etiqueta y recorrer controles con teclado', async () => {
+    sesion(); abrir(); const user = userEvent.setup();
+    const buscar = await screen.findByRole('textbox', { name: 'Buscar productos' });
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    await user.tab();
+    expect(document.activeElement).toBe(buscar);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Buscar' }));
   });
   it('TC-11: navega al detalle con proveedor y vuelve al catálogo', async () => {
     sesion(); abrir(); const user = userEvent.setup();
@@ -134,7 +147,7 @@ describe('T25: catálogo y detalle', () => {
   });
   it('TC-29: producto inexistente muestra error comprensible', async () => {
     sesion(); abrir('/catalogo/no-existe');
-    expect(await screen.findByText('Producto no encontrado.')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain('Producto no encontrado.');
   });
   it.each(['/catalogo', '/catalogo/producto-1'])('TC-14: sin sesión %s redirige al Login sin consultar', async ruta => {
     abrir(ruta);
@@ -144,6 +157,29 @@ describe('T25: catálogo y detalle', () => {
 });
 
 describe('T25: inventario administrativo', () => {
+  it('muestra etiquetas de formulario y tabla de proveedores accesibles', async () => {
+    sesion('administrador'); abrir('/admin/proveedores');
+
+    expect(await screen.findByRole('heading', { name: 'Administración de proveedores' })).toBeTruthy();
+    expect(screen.getByLabelText('Nombre comercial *')).toBeTruthy();
+    expect(screen.getByLabelText('Correo de contacto *')).toBeTruthy();
+    expect(screen.getByLabelText('Teléfono *')).toBeTruthy();
+    expect(screen.getByLabelText('Dirección')).toBeTruthy();
+
+    const region = screen.getByRole('region', {
+      name: 'Tabla de proveedores; usa las flechas izquierda y derecha para desplazarte horizontalmente'
+    });
+    expect(region.tabIndex).toBe(0);
+    expect(within(region).getByRole('table', { name: 'Proveedores registrados' })).toBeTruthy();
+    expect(within(region).getAllByRole('columnheader').every(header =>
+      header.getAttribute('scope') === 'col')).toBe(true);
+
+    fireEvent.keyDown(region, { key: 'ArrowRight' });
+    expect(region.scrollLeft).toBe(80);
+    fireEvent.keyDown(region, { key: 'ArrowLeft' });
+    expect(region.scrollLeft).toBe(0);
+  });
+
   it('TC-23: muestra inventario con proveedor y existencias', async () => {
     sesion('administrador'); abrir('/admin/productos');
     const fila = (await screen.findByRole('cell', { name: 'Air Runner' })).closest('tr');
@@ -161,6 +197,9 @@ describe('T25: inventario administrativo', () => {
   it('TC-22: sin proveedores deshabilita el alta', async () => {
     proveedores = []; sesion('administrador'); abrir('/admin/productos');
     expect(await screen.findByText('Primero debes registrar un proveedor.')).toBeTruthy();
+    const selectorProveedor = screen.getByLabelText(/^Proveedor/);
+    expect(selectorProveedor.disabled).toBe(true);
+    expect(selectorProveedor.getAttribute('aria-describedby')).toBe('proveedorAyuda');
     expect(screen.getByRole('button', { name: 'Registrar producto' }).disabled).toBe(true);
     expect(escrituras()).toHaveLength(0);
   });

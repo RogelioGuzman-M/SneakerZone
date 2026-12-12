@@ -46,7 +46,7 @@ const Login = () => {
         <section className="login-banner">
 
           <div className="login-brand">
-            <span className="brand-icon">S</span>
+            <span className="brand-icon" aria-hidden="true">S</span>
             <span>SNEAKER<span>ZONE</span></span>
           </div>
 
@@ -71,17 +71,17 @@ const Login = () => {
 
           <div className="banner-benefits">
             <div className="benefit">
-              <span>↗</span>
+              <span aria-hidden="true">↗</span>
               <p>Explora<br />nuestro catálogo</p>
             </div>
 
             <div className="benefit">
-              <span>✓</span>
+              <span aria-hidden="true">✓</span>
               <p>Acceso<br />seguro</p>
             </div>
 
             <div className="benefit">
-              <span>◎</span>
+              <span aria-hidden="true">◎</span>
               <p>Encuentra<br />tu estilo</p>
             </div>
           </div>
@@ -107,7 +107,7 @@ const Login = () => {
                 </label>
 
                 <div className="input-container">
-                  <span className="input-icon">✉</span>
+                  <span className="input-icon" aria-hidden="true">✉</span>
 
                   <input
                     type="email"
@@ -128,7 +128,7 @@ const Login = () => {
                 </label>
 
                 <div className="input-container">
-                  <span className="input-icon">▣</span>
+                  <span className="input-icon" aria-hidden="true">▣</span>
 
                   <input
                     type={mostrarPassword ? 'text' : 'password'}
