@@ -18,6 +18,7 @@ const crearError = (
 };
 
 const manejadorErrores = (err, req, res, next) => {
+  console.error('ERROR REAL DEL SERVIDOR:', err);
   let status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599
     ? err.status : 500;
   let codigo = err.codigo || "ERROR_INTERNO";

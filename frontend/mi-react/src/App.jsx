@@ -36,44 +36,36 @@ function RutaLogin() {
   return <Login />;
 }
 
-// Rutas principales de SneakerZone
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* Ruta principal */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
+        {/* Inicio de sesión */}
+        <Route path="/login" element={<RutaLogin />} />
 
-        {/* Ruta pública: únicamente Login */}
-        <Route
-          path="/login"
-          element={<RutaLogin />}
-        />
-
-        {/* Rutas para clientes autenticados */}
+        {/* Catálogo: clientes y administradores */}
         <Route
           path="/catalogo"
           element={
-            <RutaProtegida rol="cliente">
+            <RutaProtegida>
               <Catalogo />
             </RutaProtegida>
           }
         />
 
+        {/* Detalle: clientes y administradores */}
         <Route
           path="/catalogo/:id"
           element={
-            <RutaProtegida rol="cliente">
+            <RutaProtegida>
               <DetalleProducto />
             </RutaProtegida>
           }
         />
 
-        {/* Rutas exclusivas para administradores */}
+        {/* Administración exclusiva */}
         <Route
           path="/admin/proveedores"
           element={
@@ -92,12 +84,7 @@ function App() {
           }
         />
 
-        {/* Cualquier ruta inexistente regresa al Login */}
-        <Route
-          path="*"
-          element={<Navigate to="/login" replace />}
-        />
-
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

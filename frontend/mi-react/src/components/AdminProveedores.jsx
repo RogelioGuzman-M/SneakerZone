@@ -201,6 +201,13 @@ function AdminProveedores() {
   >
     Ir a productos
   </button>
+    <button
+    type="button"
+    className="admin-btn-secundario"
+    onClick={() => navigate('/catalogo')}
+  >
+    Ver catálogo
+  </button>
 </section>
 
         {/* MENSAJES */}
