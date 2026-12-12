@@ -339,6 +339,11 @@ Las casillas conservan el cierre formal histórico: no se marcan todas como term
   - **Archivos/módulos:** Pruebas de integración API y de componentes React.
   - **Trabajo:** Probar búsqueda, catálogo vacío, detalle con proveedor, producto inexistente, altas, cambios, bajas, campos inválidos y seguridad por rol.
   - **Hecho cuando:** Los escenarios **TC-10 a TC-14, TC-21 a TC-27, TC-29, TC-30** están ejecutados y documentados.
+  - **Evidencia T25 — 11/12/2026:** integración real de catálogo y CRUD en Atlas reutilizando T32/T34: **23 aprobadas, 0 fallidas, 0 omitidas**. Regresión backend: **42 aprobadas, 0 fallidas, 2 omitidas** (integraciones desactivadas por defecto).
+  - **Componentes React:** `frontend/mi-react/test/productos.test.jsx`, con Vitest, Testing Library y jsdom: **16 aprobadas, 0 fallidas**. Usa componentes, Router, Models y cliente HTTP reales; sustituye `fetch`. No se presenta como navegador real ni conexión React–Atlas de extremo a extremo.
+  - **Cobertura cruzada:** TC-10/11 catálogo y detalle con proveedor; TC-12 búsqueda por nombre/marca; TC-13 vacío; TC-14 rutas sin sesión y API con JWT inválido; TC-21/22 alta y proveedor obligatorio; TC-23 inventario; TC-24 edición/reasignación; TC-25 confirmación/cancelación de baja e invalidación; TC-26 campos inválidos; TC-27 rechazo y rollback; TC-29 inexistentes; TC-30 cliente sin acceso al panel y API protegida. Las comprobaciones de persistencia y concurrencia se ejecutan en Atlas; las interacciones de componentes usan jsdom.
+  - **Reproducción:** `npm test` en frontend para componentes; `RUN_CATALOGO_TESTS=1`, `RUN_PRODUCTOS_TESTS=1` y `npm run test:t25` desde backend para integración. `npm run build` y `npm run lint` del frontend también terminaron correctamente. No se mide P95 ni usabilidad visual móvil/escritorio en esta suite; corresponde a T26.
+  - **Cierre:** pendiente de que el responsable enlace commit/PR y adjunte resultados en SNK-40. No se hace commit, push ni cambio de estado Jira. La conformidad visual de redirección inmediata tras 401 y los puntos transversales de caché siguen requiriendo evidencia específica.
 
 <a id="t26"></a>
 

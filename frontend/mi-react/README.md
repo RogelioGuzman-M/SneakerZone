@@ -24,11 +24,26 @@ El backend debe estar activo en `http://localhost:3000`; `vite.config.js` rediri
 | `Catalogo.jsx`, `Models/productosModel.js` | Catálogo y búsqueda | H3–H4; RF-10, RF-12–RF-14 | T19, T32 |
 | `DetalleProducto.jsx` | Datos de producto y proveedor | H3; RF-11, RF-14, RF-29 | T20, T32 |
 | `AdminProveedores.jsx`, `Models/proveedoresModel.js` | CRUD administrativo de proveedores | H5–H8; RF-15–RF-20, RF-29, RF-30 | T21 |
-| `PanelAdministrador` en `App.jsx` | Pantalla provisional de productos | H9–H12; RF-21–RF-27 | T22 pendiente de implementación visual |
+| `AdminProductos.jsx`, `Models/productosModel.js` | Inventario y formularios de alta, edición y baja | H9–H12; RF-21–RF-27 | T22, T25 |
 
 El catálogo actual exige rol cliente en React; la API permite también administrador. TASK registra esta diferencia, la limpieza de caché al cerrar sesión y la redirección visual tras 401 para verificar conformidad con SPEC.
 
 ## Documentación
+
+### T25: pruebas de componentes React
+
+```powershell
+npm ci
+npm test
+```
+
+`npm run test:watch` abre el modo de desarrollo de las pruebas. La configuración está en `vitest.config.js`; `test/setup.js` limpia el DOM, la sesión y los mocks entre casos. Las dependencias Vitest, Testing Library y jsdom son solo de desarrollo y están fijadas en `package-lock.json`.
+
+`test/productos.test.jsx` cubre catálogo, búsqueda por nombre/marca, vacío, detalle, navegación, inventario, alta, edición/reasignación, confirmación/cancelación de baja, campos inválidos y restricciones por rol. Ejecuta los componentes con sus módulos Models y cliente HTTP; sustituye únicamente `fetch` para controlar respuestas. Estas 16 pruebas no utilizan Atlas ni verifican diseño en un navegador físico.
+
+Resultado del 11/12/2026: **16 pruebas aprobadas**, compilación (`npm run build`) y lint (`npm run lint`) satisfactorios. La API y persistencia reales se verifican aparte desde backend con `npm run test:t25`, siguiendo su README. Las pruebas de componentes y la integración API forman evidencias complementarias; no equivalen a una prueba E2E con navegador real.
+
+Referencias de configuración: [entorno jsdom de Vitest](https://vitest.dev/guide/environment) y [configuración de Testing Library](https://testing-library.com/docs/react-testing-library/setup/).
 
 - [README general](../../README.md): instalación y API.
 - [SPEC](../../specs/001-sneakerzone-mvp/spec.md): alcance y aceptación.

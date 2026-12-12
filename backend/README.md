@@ -195,6 +195,29 @@ Para comprobar manualmente la integración con la interfaz de T22, inicia ambas 
 
 El responsable adjunta la salida de los comandos y enlaza su commit/PR en Jira SNK-49. La evidencia y los pendientes de cierre están en [tasks.md](../specs/001-sneakerzone-mvp/tasks.md#t34).
 
+## T25: pruebas consolidadas de productos y catálogo
+
+Reutiliza las suites reales de T32 y T34 sin duplicar fixtures ni controladores. Desde backend:
+
+```powershell
+$env:RUN_CATALOGO_TESTS = '1'
+$env:RUN_PRODUCTOS_TESTS = '1'
+try {
+    npm run test:t25
+} finally {
+    Remove-Item Env:RUN_CATALOGO_TESTS
+    Remove-Item Env:RUN_PRODUCTOS_TESTS
+}
+```
+
+Cada suite utiliza su propia base temporal aislada, sus cuentas y un puerto HTTP libre. Las bases se eliminan al finalizar, verificando su nombre. Solo se requiere instalar dependencias y configurar la conexión MongoDB; no arranques el servidor manualmente para estas suites. Sin las dos variables, los casos no activados quedan omitidos y no cuentan como aprobados.
+
+Resultado del 11/12/2026: **23 pruebas aprobadas, 0 fallidas, 0 omitidas** entre T32 y T34 (incluidos sus contenedores). `npm test` del backend: **42 aprobadas, 0 fallidas, 2 omitidas**, correspondientes a las integraciones desactivadas en ese comando.
+
+Para completar la cobertura React de T25 ejecuta `npm test` desde `frontend/mi-react`: **16 pruebas de componentes aprobadas**, con el tráfico HTTP simulado. La compilación y el lint del frontend también pasaron. Estas pruebas se documentan por separado de la persistencia real y no prueban responsive, P95 ni redirección visible inmediata tras un 401.
+
+Trazabilidad: [T25 / SNK-40](../specs/001-sneakerzone-mvp/tasks.md#t25), TC-10–TC-14, TC-21–TC-27, TC-29 y TC-30. Commit/PR y cualquier evidencia visual adicional deben enlazarse por el responsable en Jira; esta ejecución no actualiza el issue.
+
 ## Pruebas
 
 Archivos existentes:

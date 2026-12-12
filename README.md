@@ -114,13 +114,13 @@ try {
 
 Utiliza una base temporal única y comprueba su nombre antes de eliminarla. Puede usar `MONGODB_TEST_URI`; en su ausencia toma la URI configurada y sustituye el nombre de base. Sin la variable de activación queda omitida.
 
-Desde `frontend/mi-react`, `npm run build` genera la compilación y `npm run lint` revisa el código. No se afirma que estos comandos se hayan ejecutado en la revisión documental.
+Desde `frontend/mi-react`, `npm test` ejecuta las pruebas de componentes de T25; `npm run build` genera la compilación y `npm run lint` revisa el código. En T25, el 11/12/2026, pasaron 16 pruebas React, compilación y lint. En backend, `npm run test:t25` con las variables `RUN_CATALOGO_TESTS=1` y `RUN_PRODUCTOS_TESTS=1` ejecuta ambas integraciones: 23 pruebas reales aprobadas. Procedimiento completo en los README de cada aplicación.
 
 La evidencia manual puede residir en Jira: incluir TC, pasos, esperado, observado, fecha, entorno, captura y enlace al commit/PR. T32/SNK-47 tiene 10 pruebas reales aprobadas y 32 pruebas existentes aprobadas en una ejecución anterior de esta sesión; el usuario informó pruebas visuales satisfactorias. Las capturas y su detalle se conservan en Jira. La matriz completa y los pendientes están en TASK.
 
 ## Estado de conformidad de la entrega
 
-La documentación presenta instalación y uso en formato de manual de entrega. El código revisado conserva un panel provisional en `/admin/productos`; no acredita todavía el CRUD visual de T22. También deben verificarse el acceso del administrador al catálogo en React, la limpieza de caché al cerrar sesión y la redirección tras 401. Estas diferencias se registran en TASK sin declarar terminados requisitos que aún necesitan evidencia.
+La documentación presenta instalación y uso en formato de manual de entrega. `/admin/productos` utiliza `AdminProductos` y sus formularios de CRUD, cubiertos por las pruebas de componentes de T25. Deben verificarse por separado el acceso del administrador al catálogo en React, la limpieza de caché al cerrar sesión y la redirección visible inmediata tras 401. Las pruebas jsdom no sustituyen la comprobación visual móvil/escritorio ni la medición P95 de T26. Los pendientes y evidencias se registran en tasks.md.
 
 ## Equipo y flujo de integración
 
