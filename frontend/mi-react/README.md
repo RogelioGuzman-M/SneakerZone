@@ -26,9 +26,11 @@ El backend debe estar activo en `http://localhost:3000`; `vite.config.js` rediri
 | `AdminProveedores.jsx`, `Models/proveedoresModel.js` | CRUD administrativo de proveedores | H5–H8; RF-15–RF-20, RF-29, RF-30 | T21 |
 | `AdminProductos.jsx`, `Models/productosModel.js` | Inventario y formularios de alta, edición y baja | H9–H12; RF-21–RF-27 | T22, T25 |
 
-El catálogo actual exige rol cliente en React; la API permite también administrador. TASK registra esta diferencia, la limpieza de caché al cerrar sesión y la redirección visual tras 401 para verificar conformidad con SPEC.
+App.jsx permite cliente y administrador en catálogo/detalle. TASK conserva para verificación la limpieza de caché al cerrar sesión y la redirección visual inmediata tras 401. La versión actual carga imágenes como archivos y las muestra desde el backend; revisar el origen configurado si cambia el puerto o el host.
 
 ## Documentación
+
+Revisión T38/T39 del 12/12/2026: **18 pruebas React aprobadas**, compilación y lint correctos, Vite arrancó y respondió HTTP 200 a `/` y `/src/main.jsx`. Las pruebas jsdom no sustituyen una demostración con navegador y MongoDB disponibles. El [manual técnico conjunto](../../specs/001-sneakerzone-mvp/entrega-T38-T39.md) contiene la instalación, la secuencia de demo, las capturas pendientes y el estado de la conexión Atlas.
 
 ### T25: pruebas de componentes React
 

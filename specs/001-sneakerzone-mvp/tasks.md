@@ -477,6 +477,9 @@ Las casillas conservan el cierre formal histórico: no se marcan todas como term
   - **Depende de:** T25, T26.
   - **Trabajo:** Comprobar PR, ramas, arranque, conexión Atlas y checklist de entrega.
   - **Hecho cuando:** hay pruebas o entregables reproducibles, resultados documentados y enlaces a commits/PR en Jira. No declarar finalizada sin evidencia.
+  - **Revisión del 12/12/2026:** [manual conjunto T38/T39](entrega-T38-T39.md). Base local `510b170`, igual a develop consultado en GitHub. Remoto rogelio 12 commits detrás; main/develop divergentes. PR #29–#34 fusionados, sin reviews formales devueltas por GitHub. No se realiza integración Git.
+  - **Ejecución actual:** 42 tests backend aprobados, 3 integraciones omitidas; 18 tests React aprobados; build, lint y arranque HTTP de Vite correctos. Dependencia local connect-multiparty instalada con `npm ci`. T32/T34 y prueba de arranque T38 activadas fallaron por conexión MongoDB, por lo que no se aprueban en esta revisión. `backend/test/arranque.integracion.test.js` permite repetir el arranque real sin usar la base de la aplicación.
+  - **Hallazgos y cierre:** npm audit: 2 dependencias altas y 1 moderada; diferencias de rutas/imágenes respecto de SPEC; evidencia de demo/P95 pendiente de verificar. Jira mostraba SNK-53 como Listo, pero no se modifica su estado ni se confunde con aprobación técnica. Futuro commit/PR conjunto con SNK-54 a cargo del usuario.
 
 <a id="t39"></a>
 
@@ -486,6 +489,8 @@ Las casillas conservan el cierre formal histórico: no se marcan todas como term
   - **Depende de:** T25, T26.
   - **Trabajo:** Documentar README, Atlas, .env.example sin secretos, instalación, pruebas y capturas.
   - **Hecho cuando:** hay pruebas o entregables reproducibles, resultados documentados y enlaces a commits/PR en Jira. No declarar finalizada sin evidencia.
+  - **Entrega conjunta solicitada el 12/12/2026:** el usuario asume la preparación en rogelio sin cambiar la asignación histórica a Andrew ni el estado Jira (observado Listo). Manual de clon/instalación, Atlas, variables privadas, administrador, ejecución, pruebas, respaldo de imágenes, demo y checklist en [entrega-T38-T39.md](entrega-T38-T39.md). README y `.env.example` actualizados sin secretos.
+  - **Evidencias:** comprobaciones E38-01–E38-12 del manual; 0 archivos `.env` privados versionados y campos sensibles vacíos en el ejemplo. No se fabrican capturas ni evidencia de Atlas. Las incidencias actuales, los pasos de reproducción y las capturas pendientes quedan explícitos. Se prepara con T38 para un único commit futuro `SNK-53 SNK-54`; no se hace commit, push, PR ni actualización Jira.
 
 ## Matriz bidireccional RF → prueba → tarea
 

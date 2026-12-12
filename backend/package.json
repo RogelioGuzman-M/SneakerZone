@@ -8,6 +8,7 @@
         "test:catalogo": "node --test test/catalogo.integracion.test.js",
         "test:productos": "node --test test/productos.integracion.test.js",
         "test:t25": "node --test test/catalogo.integracion.test.js test/productos.integracion.test.js",
+        "test:arranque": "node --test test/arranque.integracion.test.js",
         "dev": "node --watch app.js",
         "start": "node app.js",
         "crear-admin": "node crearAdmin.js"

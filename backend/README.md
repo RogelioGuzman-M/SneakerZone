@@ -218,6 +218,29 @@ Para completar la cobertura React de T25 ejecuta `npm test` desde `frontend/mi-r
 
 Trazabilidad: [T25 / SNK-40](../specs/001-sneakerzone-mvp/tasks.md#t25), TC-10–TC-14, TC-21–TC-27, TC-29 y TC-30. Commit/PR y cualquier evidencia visual adicional deben enlazarse por el responsable en Jira; esta ejecución no actualiza el issue.
 
+## T38/T39: revisión final y manual técnico
+
+La revisión del 12/12/2026 y las instrucciones de instalación, Atlas, respaldo, demostración y Git están en [entrega-T38-T39.md](../specs/001-sneakerzone-mvp/entrega-T38-T39.md). Ambas tareas se preparan como un solo conjunto de cambios; el usuario hará el commit y el push.
+
+Después de actualizar develop, ejecuta `npm ci` si cambió el lockfile. En esta revisión faltaba connect-multiparty localmente: instalar las dependencias corrigió el error MODULE_NOT_FOUND. No se modificaron sus versiones.
+
+La prueba de arranque real se activa desde backend:
+
+```powershell
+$env:RUN_ARRANQUE_TESTS = '1'
+try {
+    npm run test:arranque
+} finally {
+    Remove-Item Env:RUN_ARRANQUE_TESTS
+}
+```
+
+Usa un proceso `node app.js`, puerto y base temporal propios; verifica Atlas, HTTP y las tres colecciones. No crea cuentas en la base de la aplicación. Sin la variable la prueba queda omitida.
+
+Resultado actual: **42 tests backend aprobados, 0 fallidos y 3 omitidos** en modo local. Las integraciones activadas T32/T34/T38 fallaron por conexión MongoDB; no se presentan como aprobadas. El informe `npm audit` registra tres dependencias afectadas en la cadena de imágenes. Las comprobaciones y los pasos para volver a ejecutarlas constan en el manual conjunto.
+
+El código integrado incluye subida de archivos, consulta de metadatos y `/imagenes` estático público. Las rutas adicionales y sus diferencias con SPEC se registran en el manual. Los archivos de `backend/imagenes` se respaldan por separado; no vienen en un clon Git.
+
 ## Pruebas
 
 Archivos existentes:
@@ -226,6 +249,7 @@ Archivos existentes:
 - [permisos.test.js](test/permisos.test.js): autenticación y permisos sobre rutas HTTP, con consultas sustituidas.
 - [catalogo.integracion.test.js](test/catalogo.integracion.test.js): T32 con HTTP y MongoDB reales, habilitada expresamente.
 - [productos.integracion.test.js](test/productos.integracion.test.js): T34 con CRUD, rollback y concurrencia reales, habilitada expresamente.
+- [arranque.integracion.test.js](test/arranque.integracion.test.js): T38, proceso real app.js y conexión aislada, habilitada expresamente.
 
 Desde backend:
 
