@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { obtenerProductoPorId } from '../Models/productosModel';
 import './DetalleProducto.css';
-
+const URL_BACKEND = 'http://localhost:3000';
 function DetalleProducto() {
+  
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -80,15 +81,18 @@ function DetalleProducto() {
       <section className="detalle-tarjeta">
         <div className="detalle-imagen">
           {producto.imagen ? (
-            <img
-              src={producto.imagen}
-              alt={`${producto.marca} ${producto.modelo}`}
-            />
-          ) : (
-            <div className="detalle-sin-imagen">
-              Imagen no disponible
-            </div>
-          )}
+  <img
+    src={`${URL_BACKEND}/${producto.imagen.replace(/^\/+/, '')}`}
+    alt={`${producto.marca} ${producto.modelo}`}
+    onError={(e) => {
+      e.currentTarget.style.display = 'none';
+    }}
+  />
+) : (
+  <div className="detalle-sin-imagen">
+    Imagen no disponible
+  </div>
+)}
         </div>
 
         <div className="detalle-informacion">
