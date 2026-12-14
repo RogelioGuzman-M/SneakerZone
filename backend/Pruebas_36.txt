@@ -1,0 +1,19 @@
+EVIDENCIA T36 – SNK-51
+
+Suite backend: `npm test` — 42 pruebas aprobadas, 0 fallidas y 2 pruebas
+de integración omitidas por requerir configuración de base de datos.
+Incluye comprobaciones HTTP de autenticación 401, permisos 403 y validación
+422. La prueba de borrado de proveedor ocupado también verifica 409.
+
+Revisión de seguridad: no se encontraron secretos reales en los archivos
+ni en el historial revisado. Se identificó que `/imagenes/*` permite lectura
+pública; se conserva por decisión del usuario y no se modificó el acceso.
+
+Dependencias: `npm audit` reporta 2 vulnerabilidades altas en
+`connect-multiparty`/`multiparty` y 1 moderada en `qs`. `npm audit fix
+--dry-run` no encontró parches automáticos. No se modificó el middleware ni
+se aplicaron overrides; los hallazgos quedan pendientes de mitigación y
+revalidación.
+
+ALCANCE: evidencia local únicamente. Falta vincularla con SNK-51 en Jira y
+asociar el commit/PR correspondiente antes de cerrar formalmente T36.

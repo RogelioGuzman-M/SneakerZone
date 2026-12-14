@@ -2,6 +2,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 
 const conectarDB = require('./config/db');
@@ -18,6 +19,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Publicar imágenes de productos
+app.use('/imagenes', express.static(path.join(__dirname, 'imagenes')));
 
 // Rutas principales
 app.use('/api', rutas);

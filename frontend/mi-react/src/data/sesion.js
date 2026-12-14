@@ -1,30 +1,40 @@
 
-let token = null;
-let usuario = null;
-
-// Guardar los datos recibidos al iniciar sesión
-export const guardarSesion = (datos) => {
-  token = datos.token;
-  usuario = datos.usuario;
+const guardarSesion = (datos) => {
+  sessionStorage.setItem('token', datos.token);
+  sessionStorage.setItem('usuario', JSON.stringify(datos.usuario));
 };
 
-// Obtener el token para las peticiones
-export const obtenerToken = () => {
-  return token;
+const obtenerToken = () => {
+  return sessionStorage.getItem('token');
 };
 
-// Obtener los datos del usuario
-export const obtenerUsuario = () => {
-  return usuario;
+const obtenerUsuario = () => {
+  const usuario = sessionStorage.getItem('usuario');
+
+  if (!usuario) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(usuario);
+  } catch {
+    return null;
+  }
 };
 
-// Comprobar si existe una sesión
-export const haySesion = () => {
-  return token !== null;
+const haySesion = () => {
+  return obtenerToken() !== null;
 };
 
-// Cerrar sesión y borrar los datos
-export const cerrarSesion = () => {
-  token = null;
-  usuario = null;
+const cerrarSesion = () => {
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('usuario');
+};
+
+export {
+  guardarSesion,
+  obtenerToken,
+  obtenerUsuario,
+  haySesion,
+  cerrarSesion
 };

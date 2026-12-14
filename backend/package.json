@@ -5,8 +5,13 @@
     "main": "app.js",
     "scripts": {
         "test": "node --test",
+        "test:catalogo": "node --test test/catalogo.integracion.test.js",
+        "test:productos": "node --test test/productos.integracion.test.js",
+        "test:t25": "node --test test/catalogo.integracion.test.js test/productos.integracion.test.js",
+        "test:arranque": "node --test test/arranque.integracion.test.js",
         "dev": "node --watch app.js",
-        "start": "node app.js"
+        "start": "node app.js",
+        "crear-admin": "node crearAdmin.js"
     },
     "keywords": [],
     "author": "",
@@ -14,6 +19,7 @@
     "type": "commonjs",
     "dependencies": {
         "bcryptjs": "^3.0.3",
+        "connect-multiparty": "^2.2.0",
         "cors": "^2.8.5",
         "dotenv": "^18.0.10",
         "express": "^5.3.0",
